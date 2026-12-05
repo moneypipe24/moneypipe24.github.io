@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="naver-site-verification" content="9e8c30f52f3058bc1b681d22850629814ad07ad3" />
 <meta name="google-site-verification" content="-Y_MnWn31kOMff9lbsKlFxespnrKC3foQJF2IFAjF5w" />
-<meta name="description" content="24시머니파이프 생활경제 계산기 모음. 신용카드 소득공제, 연금저축·IRP 세액공제, 퇴사 정산(퇴직금·연차수당·실업급여), 진짜 시급 계산기를 무료로 제공합니다.">
+<meta name="description" content="24시머니파이프 생활경제 계산기 모음. 신용카드 소득공제, 연금저축·IRP 세액공제, 2027 연봉 실수령액, 퇴사 정산(퇴직금·연차수당·실업급여), 진짜 시급 계산기를 무료로 제공합니다.">
 <meta property="og:title" content="24시머니파이프 계산기">
 <meta property="og:description" content="숫자만 넣으면 얼마인지, 그리고 무엇을 하면 좋을지까지 알려주는 생활경제 계산기">
 <link rel="canonical" href="https://moneypipe24.github.io/">
@@ -51,7 +51,7 @@ a{color:inherit}
 <style>
 .list{padding-block:28px 10px}
 .list h2{font-size:22px;font-weight:900;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 @media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
 .c{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;transition:transform .15s,border-color .15s;min-height:44px}
 .c:hover,.c:focus-visible{transform:translateY(-2px);border-color:var(--gold);outline:none}
@@ -87,6 +87,7 @@ const C=[
  ['card','신용카드 소득공제 계산기','공제액과 25% 문턱, 남은 기간 신용카드·체크카드 중 무엇을 쓸지','12월~1월 연말정산',[11,12,1]],
  ['irp','연금저축·IRP 세액공제 계산기','남은 한도와 12월 31일까지 더 넣으면 받는 환급액, 계좌 배분','12월 31일 마감',[10,11,12]],
  ['quit','퇴사 정산 계산기','퇴직금 + 연차수당 + 실업급여 합계와 받는 날짜, 퇴사일 조정 팁','연중 · 1~2월 퇴사 시즌',[]],
+ ['salary','2027 연봉 실수령액 계산기','내년 월급 실수령액과 올해 대비 변화, 실수령 유지에 필요한 인상률','12월~1월 연봉 협상',[12,1,2]],
  ['wage','진짜 시급 계산기','알바 공고 월급의 최저임금 미달 확인, 야근·통근 포함 내 진짜 시급','연중 · 1월 최저임금 인상',[]]
 ];
 const m=new Date().getMonth()+1;
