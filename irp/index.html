@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="연금저축·IRP 세액공제 계산기. 남은 한도, 12월 31일까지 추가 납입 시 환급액, 연금저축·IRP 배분을 계산합니다.">
+<meta property="og:title" content="연금저축·IRP 세액공제 계산기">
+<meta property="og:description" content="연금저축·IRP 세액공제 계산기. 남은 한도, 12월 31일까지 추가 납입 시 환급액, 연금저축·IRP 배분을 계산합니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/irp/">
+<title>연금저축·IRP 세액공제 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 연말 마감 앞둔 직장인을 위한 차분한 돈 도구
+   IDEA: 은행 납입 계획서 한 장, 남은 한도를 채우는 통
+   PICTURE: 900만원 한도 막대(연금저축·IRP·추가 납입이 채워지는 모습) + 큰 환급액
+   COLOUR/TYPE: 24시머니파이프 블로그 브랜드(남색·금색), Noto Sans KR
+   LAYOUT: 위 결과와 한도 막대, 아래 입력·배분 추천 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.dday{display:inline-block;margin-left:6px;border:1px solid #f2b63299;color:var(--gold);font-weight:700;font-size:14px;border-radius:99px;padding:2px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.top p{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(38px,6.5vw,60px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.plus{margin-top:12px;padding-top:12px;border-top:1px solid #2c4a7c;font-size:15px;color:#e1e7f2}
+.plus b{color:var(--gold);font-size:22px}
+.tank{background:#16305a;border-radius:18px;padding:20px 24px}
+.tank .h{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#c9d3e6}
+.tank .h b{color:#fff}
+.tb{position:relative;height:46px;border-radius:10px;background:#22406f;margin-top:10px;overflow:hidden;display:flex}
+.tb i{display:block;height:100%;transition:width .35s}
+.tb .m6{position:absolute;top:0;bottom:0;border-left:2px dashed #ffffffaa}
+.ticks{position:relative;height:20px;font-size:12px;color:#9fb0cc;margin-top:4px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:#e1e7f2}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">2026년 납입분 · 2027년 1월 연말정산</span><span class="dday" id="oD"></span>
+  <h1>연금저축·IRP 세액공제 계산기</h1>
+  <p>올해 넣은 금액을 입력하면 환급액과 12월 31일까지 더 넣을 금액, 계좌 배분을 알려드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab">지금까지 납입분 예상 환급액</div>
+    <div class="val num" id="oNow">0원</div>
+    <div class="sub">공제 대상 <b class="num" id="oBase">0원</b> × 공제율 <b id="oRate">16.5%</b></div>
+    <div class="plus" id="oPlus"></div>
+   </div>
+   <div class="tank">
+    <div class="h"><span>세액공제 한도 900만원 채우기</span><b class="num" id="oFill"></b></div>
+    <div class="tb" id="tb"><i id="tP" style="background:var(--gold)"></i><i id="tI" style="background:#7fb2ff"></i><i id="tX" style="background:repeating-linear-gradient(135deg,#5fd393 0 8px,#3fae73 8px 16px)"></i><span class="m6" style="left:66.666%"></span></div>
+    <div class="ticks"><span style="left:0">0</span><span style="left:66.666%">연금저축 한도 600만</span><span style="left:100%">900만</span></div>
+    <div class="leg"><span style="--c:var(--gold)">연금저축</span><span style="--c:#7fb2ff">IRP</span><span style="--c:#5fd393">추가 납입 계획</span></div>
+   </div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<style>
+main{padding-block:26px 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f label{font-weight:500}
+.f label small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.in input,.in select{width:100%;border:0;background:transparent;color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:10px 4px;text-align:right;min-height:44px}
+.in select{text-align:left}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{color:var(--mute);font-size:14px;white-space:nowrap}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.split>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.split .n{font-size:14px;color:var(--mute)}
+.split .v{font-size:24px;font-weight:900;color:var(--gold-ink)}
+.why{font-size:14px;color:var(--mute);margin:10px 0 0;line-height:1.6}
+.warn{color:var(--warn);font-size:14px;font-weight:500;margin:10px 0 0}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) 130px}}
+</style>
+<main class="wrap">
+ <div class="cols">
+  <section class="card">
+   <h2>올해 납입 현황</h2>
+   <p class="hint">각 금융사 앱에서 '올해 납입액'을 확인해 넣어주세요.</p>
+   <div class="f"><label for="g">총급여<small>근로소득만 있는 경우 기준</small></label><div class="in"><input id="g" inputmode="numeric" value="5000"><span>만원</span></div></div>
+   <div class="f"><label for="p">연금저축 납입액<small>펀드·보험·신탁 합계</small></label><div class="in"><input id="p" inputmode="numeric" value="240"><span>만원</span></div></div>
+   <div class="f"><label for="i">IRP 납입액<small>DC형 본인 추가납입 포함</small></label><div class="in"><input id="i" inputmode="numeric" value="0"><span>만원</span></div></div>
+   <div class="f"><label for="t">예상 결정세액 <small>선택 · 홈택스 미리보기에서 확인</small></label><div class="in"><input id="t" inputmode="numeric" placeholder="선택"><span>만원</span></div></div>
+   <p class="sample">처음 보이는 숫자는 예시입니다. 내 금액으로 바꿔 넣으세요.</p>
+  </section>
+  <section class="card">
+   <h2>12월 31일까지 더 넣을 수 있는 돈</h2>
+   <p class="hint">여유 자금 중 55세까지 묶어둘 수 있는 금액만 넣으세요.</p>
+   <div class="f"><label for="x">추가 납입 가능 금액</label><div class="in"><input id="x" inputmode="numeric" value="300"><span>만원</span></div></div>
+   <div class="f"><label for="pref">우선순위</label><div class="in"><select id="pref"><option value="p">연금저축 먼저</option><option value="i">IRP 먼저</option></select></div></div>
+   <div class="split"><div><div class="n">연금저축에</div><div class="v num" id="oXP">0원</div></div><div><div class="n">IRP에</div><div class="v num" id="oXI">0원</div></div></div>
+   <p class="why" id="oWhy"></p>
+   <p class="warn" id="oWarn" hidden></p>
+  </section>
+ </div>
+</main>
+
+<style>
+.more{padding-block:10px 24px}
+.more h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.m{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.m .n{font-size:15px;font-weight:700}
+.m .v{font-size:24px;font-weight:900;color:var(--gold-ink);margin-top:2px}
+.m .s{font-size:13px;color:var(--mute)}
+.rules{padding-block:4px 40px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+td.r,th.r{text-align:right}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<section class="more wrap">
+ <h2>한도를 꽉 채우면</h2>
+ <div class="mg" id="oM"></div>
+</section>
+
+<section class="rules wrap">
+ <details>
+  <summary>계산 기준과 주의할 점 (2026년 납입분)</summary>
+  <div class="scroll"><table>
+   <thead><tr><th>구분</th><th class="r">공제 한도</th><th class="r">총급여 5,500만원 이하</th><th class="r">초과</th></tr></thead>
+   <tbody>
+    <tr><td>연금저축</td><td class="r num">600만원</td><td class="r" rowspan="2">16.5%</td><td class="r" rowspan="2">13.2%</td></tr>
+    <tr><td>연금저축 + IRP 합산</td><td class="r num">900만원</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">공제율은 지방소득세를 포함한 실질 공제율입니다(법정 15%·12%). 종합소득이 있으면 종합소득금액 4,500만원 기준으로 나뉩니다. 12월 31일까지 계좌에 실제로 입금된 금액만 올해 공제됩니다. 세액공제는 결정세액을 넘어서 돌려받을 수 없으므로, 결정세액이 적으면 환급이 줄어듭니다. 세액공제를 받은 돈을 55세 전에 인출하거나 해지하면 16.5% 기타소득세가 붙습니다. IRP는 중도 인출 사유가 제한되고 위험자산 투자 비중이 70%로 제한됩니다.</p>
+ </details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><a href="../card/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">신용카드 소득공제 계산기</b><span style="font-size:14px;color:var(--mute)">12월, 신용카드 vs 체크카드</span></a><a href="../quit/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">퇴사 정산 계산기</b><span style="font-size:14px;color:var(--mute)">퇴직금+연차수당+실업급여 합산</span></a><a href="../wage/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">진짜 시급 계산기</b><span style="font-size:14px;color:var(--mute)">알바 공고 시급·직장인 진짜 시급</span></a></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 참고용 계산기입니다. 정확한 금액은 홈택스 연말정산 미리보기와 금융사 납입 내역에서 확인하세요.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['g','p','i','t','x','pref'];
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const man=x=>(Math.round(x*10)/10).toLocaleString('ko-KR')+'만원';
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)&&n>0?n:0};
+
+function base(p,i){const bp=Math.min(p,600);return Math.min(bp+i,900)}
+
+function plan(p,i,x,pref){
+ const roomP=Math.max(0,Math.min(600-p,900-base(p,i)));
+ let xp,xi;
+ if(pref==='p'){xp=Math.min(x,roomP);xi=Math.min(x-xp,Math.max(0,900-base(p+xp,i)))}
+ else{xi=Math.min(x,Math.max(0,900-base(p,i)));xp=Math.min(x-xi,Math.max(0,Math.min(600-p,900-base(p,i+xi))))}
+ return {xp,xi,left:x-xp-xi};
+}
+
+function dday(){const n=new Date(),e=new Date(n.getFullYear(),11,31);const d=Math.round((new Date(e.getFullYear(),e.getMonth(),e.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d}
+
+function render(){
+ const v={};for(const k of ids)v[k]=$(k).value;
+ const g=num(v.g),p=num(v.p),i=num(v.i),t=v.t===''?null:num(v.t),x=num(v.x);
+ const rate=g<=5500?0.165:0.132;
+ const b0=base(p,i);
+ const cap=r=>t===null?r:Math.min(r,t*1e4);
+ const now=cap(b0*rate*1e4);
+ const pl=plan(p,i,x,v.pref);
+ const b1=base(p+pl.xp,i+pl.xi);
+ const after=cap(b1*rate*1e4);
+ const d=dday();
+ $('oD').textContent=d>=0&&d<=31?'12월 31일까지 D-'+d:'연말 마감 12월 31일';
+ $('oNow').textContent=won(now);
+ $('oBase').textContent=man(b0);
+ $('oRate').textContent=(rate*100).toFixed(1)+'%';
+ $('oPlus').innerHTML=pl.xp+pl.xi>0?'추가로 <b class="num">'+man(pl.xp+pl.xi)+'</b> 넣으면 환급액 <b class="num">'+won(after)+'</b> (<span class="num">+'+won(after-now)+'</span>)':'추가 납입 계획을 입력하면 늘어나는 환급액을 보여드립니다.';
+
+ const pp=Math.min(p,600),ip=b0-pp;
+ $('tP').style.width=pp/9+'%';$('tI').style.width=ip/9+'%';$('tX').style.width=(b1-b0)/9+'%';
+ $('oFill').textContent=man(b1)+' / 900만원';
+
+ $('oXP').textContent=man(pl.xp);$('oXI').textContent=man(pl.xi);
+ $('oWhy').textContent=v.pref==='p'
+  ?'연금저축은 상품 선택이 자유롭고 공제받지 않은 원금은 언제든 뺄 수 있어 먼저 채우는 경우가 많습니다. 600만원을 넘는 부분은 IRP로 넣어야 공제됩니다.'
+  :'IRP만으로도 900만원까지 공제됩니다. 다만 중도 인출이 어렵고 위험자산 비중이 70%로 제한됩니다.';
+ const w=[];
+ if(pl.left>0)w.push(man(pl.left)+'은 한도를 넘어 공제되지 않습니다.');
+ if(p>600)w.push('연금저축 '+man(p-600)+'은 600만원 한도를 넘어 공제되지 않습니다. IRP로 넣었으면 공제 대상이었어요.');
+ if(t!==null&&b1*rate*1e4>t*1e4)w.push('예상 결정세액('+man(t)+')보다 공제액이 커서 환급이 결정세액까지만 됩니다. 무리하게 채울 필요가 없어요.');
+ $('oWarn').hidden=!w.length;$('oWarn').textContent=w.join(' ');
+
+ let tip;
+ if(g<=0)tip='<b>총급여</b>를 먼저 입력해 주세요.';
+ else if(b0>=900)tip='<b>올해 한도 900만원을 다 채웠습니다.</b> 더 넣어도 올해 공제는 늘지 않아요.';
+ else{const room=900-b0;tip='올해 공제 한도가 <b>'+man(room)+'</b> 남았습니다. 12월 31일까지 다 채우면 최대 <b>'+won(cap(900*rate*1e4)-now)+'</b>을 더 돌려받을 수 있어요.'+(room>0?' 마감일 이체는 늦어질 수 있으니 <b>며칠 여유</b>를 두고 넣으세요.':'')}
+ $('oTip').innerHTML=tip;
+
+ const full=cap(900*rate*1e4);
+ $('oM').innerHTML=[
+  ['올해 최대 환급액',won(full),'900만원 × '+(rate*100).toFixed(1)+'%'],
+  ['지금보다 더 받는 돈','+'+won(Math.max(0,full-now)),'남은 한도 '+man(Math.max(0,900-b0))+' 납입 시'],
+  ['내년 월 납입 계획','월 '+man(75),'매달 75만원이면 900만원 달성'],
+  ['10년 꾸준히 채우면',won(full*10),'환급액 단순 합계, 운용수익 제외']
+ ].map(r=>'<div class="m"><div class="n">'+r[0]+'</div><div class="v num">'+r[1]+'</div><div class="s">'+r[2]+'</div></div>').join('');
+
+ try{localStorage.setItem('irp2026',JSON.stringify(ids.map(k=>$(k).value)))}catch(e){}
+}
+
+try{const s=JSON.parse(localStorage.getItem('irp2026')||'null');if(Array.isArray(s))ids.forEach((k,n)=>{if(s[n]!=null)$(k).value=s[n]})}catch(e){}
+for(const k of ids)$(k).addEventListener('input',render);
+render();
+}
+</script>
+</body>
+</html>

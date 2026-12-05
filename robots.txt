@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moneypipe24.github.io/sitemap.xml

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="2026년 신용카드 소득공제 계산기. 총급여와 카드 사용액으로 공제액, 25% 문턱, 자녀 수별 한도, 남은 기간 신용카드·체크카드 선택을 알려드립니다.">
+<meta property="og:title" content="신용카드 소득공제 계산기">
+<meta property="og:description" content="2026년 신용카드 소득공제 계산기. 총급여와 카드 사용액으로 공제액, 25% 문턱, 자녀 수별 한도, 남은 기간 신용카드·체크카드 선택을 알려드립니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/card/">
+<title>신용카드 소득공제 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 직장인 연말 돈 도구, 차분하고 정확하게
+   IDEA: 카드 명세서 + 연말정산 계산서 한 장
+   PICTURE: 큰 예상 공제액과 25% 문턱·한도 게이지
+   COLOUR/TYPE: 24시머니파이프 블로그 브랜드(남색·금색), Noto Sans KR
+   LAYOUT: 위 결과, 아래 입력(넓으면 좌우 2단) */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--ok:light-dark(#1d7a4a,#5fd393);--track:light-dark(#e7ebf3,#22314d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 30px}
+.top .tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.top p{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:22px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(40px,7vw,64px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.gauges{display:grid;gap:14px;align-content:start}
+.g .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#c9d3e6}
+.g .row b{color:#fff;font-weight:700}
+.bar{height:12px;border-radius:99px;background:#22406f;margin-top:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .35s}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip b{font-weight:900}
+@media(max-width:720px){.res{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">2026년 사용분 · 2027년 1월 연말정산</span>
+  <h1>신용카드 소득공제 계산기</h1>
+  <p>올해 카드 사용액을 넣으면 공제액과 남은 기간 어떤 카드를 쓸지 알려드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab">예상 소득공제액</div>
+    <div class="val num" id="oTotal">0원</div>
+    <div class="sub">예상 절세액 <b class="num" id="oTax">0원</b> <span id="oRate"></span></div>
+   </div>
+   <div class="gauges">
+    <div class="g"><div class="row"><span>① 25% 문턱 (총급여 × 25%)</span><b class="num" id="oT"></b></div><div class="bar"><i id="bT" style="background:var(--gold)"></i></div></div>
+    <div class="g"><div class="row"><span>② 기본 공제한도</span><b class="num" id="oB"></b></div><div class="bar"><i id="bB" style="background:#7fb2ff"></i></div></div>
+    <div class="g"><div class="row"><span>③ 추가 공제한도 (전통시장·대중교통 등)</span><b class="num" id="oA"></b></div><div class="bar"><i id="bA" style="background:#5fd393"></i></div></div>
+   </div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<style>
+main{padding-block:26px 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.card .hint{font-size:14px;color:var(--mute);margin:0 0 14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f label{font-weight:500;font-size:16px}
+.f label small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.in input,.in select{width:100%;border:0;background:transparent;color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:10px 4px;text-align:right;min-height:44px}
+.in select{text-align:left}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{color:var(--mute);font-size:14px;white-space:nowrap}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:700 15px "Noto Sans KR",sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) 130px}}
+</style>
+<main class="wrap">
+ <div class="cols">
+  <section class="card">
+   <h2>기본 정보</h2>
+   <p class="hint">총급여는 비과세(식대 등)를 뺀 연봉입니다.</p>
+   <div class="f"><label for="g">총급여</label><div class="in"><input id="g" inputmode="numeric" value="5000"><span>만원</span></div></div>
+   <div class="f"><label for="k">18세 미만 자녀 수<small>기본공제 대상 자녀</small></label><div class="in"><select id="k"><option value="0">없음</option><option value="1">1명</option><option value="2">2명 이상</option></select></div></div>
+   <div class="f"><label for="r">적용 세율<small>지방소득세 포함, 모르면 자동</small></label><div class="in"><select id="r"><option value="auto">자동 추정</option><option value="0.066">6.6%</option><option value="0.165">16.5%</option><option value="0.264">26.4%</option><option value="0.385">38.5%</option><option value="0.418">41.8%</option></select></div></div>
+   <p class="sample">처음 보이는 숫자는 예시입니다. 내 금액으로 바꿔 넣으세요.</p>
+  </section>
+  <section class="card">
+   <h2>올해 사용액 <span style="font-weight:500;font-size:15px;color:var(--mute)">(12월까지 예상 포함)</span></h2>
+   <p class="hint">1~9월 사용액은 홈택스 '연말정산 미리보기'에서 확인할 수 있어요.</p>
+   <div class="f"><label for="c">신용카드<small>공제율 15%</small></label><div class="in"><input id="c" inputmode="numeric" value="1500"><span>만원</span></div></div>
+   <div class="f"><label for="d">체크카드·현금영수증<small>공제율 30%</small></label><div class="in"><input id="d" inputmode="numeric" value="300"><span>만원</span></div></div>
+   <div class="f"><label for="m">전통시장<small>공제율 40%</small></label><div class="in"><input id="m" inputmode="numeric" value="50"><span>만원</span></div></div>
+   <div class="f"><label for="b">대중교통<small>공제율 40%</small></label><div class="in"><input id="b" inputmode="numeric" value="60"><span>만원</span></div></div>
+   <div class="f"><label for="u">도서·공연·영화·체육시설 등<small>30%, 총급여 7천만원 이하만</small></label><div class="in"><input id="u" inputmode="numeric" value="30"><span>만원</span></div></div>
+   <div class="btns"><button id="reset" type="button">0으로 비우기</button></div>
+  </section>
+ </div>
+</main>
+
+<style>
+.more{padding-block:8px 24px}
+.more h2{font-size:22px;font-weight:900;margin:6px 0 4px}
+.more .hint{color:var(--mute);font-size:15px;margin:0 0 12px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.m{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.m .n{font-size:15px;font-weight:700}
+.m .v{font-size:26px;font-weight:900;color:var(--gold-ink);margin-top:2px}
+.m .s{font-size:13px;color:var(--mute)}
+.m.best{border:2px solid var(--gold)}
+@media(max-width:420px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rules{padding-block:4px 40px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+td.r,th.r{text-align:right}
+.note{font-size:14px;color:var(--mute);line-height:1.6}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<section class="more wrap">
+ <h2>앞으로 10만원을 더 쓴다면?</h2>
+ <p class="hint">지금 상황에서 결제수단별로 공제가 얼마나 늘어나는지 보여드립니다.</p>
+ <div class="mg" id="oM"></div>
+</section>
+
+<section class="rules wrap">
+ <details>
+  <summary>계산 기준 보기 (2026년 사용분)</summary>
+  <div class="scroll"><table>
+   <thead><tr><th>총급여</th><th class="r">자녀 없음</th><th class="r">자녀 1명</th><th class="r">2명 이상</th><th class="r">추가한도</th></tr></thead>
+   <tbody>
+    <tr><td>7천만원 이하</td><td class="r num">300만원</td><td class="r num">350만원</td><td class="r num">400만원</td><td class="r num">300만원</td></tr>
+    <tr><td>7천만원 초과</td><td class="r num">250만원</td><td class="r num">275만원</td><td class="r num">300만원</td><td class="r num">200만원</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">사용액이 총급여의 25%를 넘은 부분부터 공제됩니다. 문턱은 공제율이 낮은 신용카드 사용액부터 채우는 것으로 계산합니다. 기본한도를 넘은 금액 중 전통시장·대중교통(총급여 7천만원 이하는 문화체육 포함) 몫은 추가한도 안에서 더 공제됩니다. 총급여 7천만원 초과자의 문화체육 사용액은 신용카드로 계산합니다. 절세액은 공제액에 적용 세율을 곱한 추정치이며, 실제 환급액은 다른 공제와 기납부세액에 따라 달라집니다.</p>
+ </details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><a href="../irp/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">연금저축·IRP 세액공제 계산기</b><span style="font-size:14px;color:var(--mute)">12월 31일까지 얼마 더 넣을까</span></a><a href="../quit/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">퇴사 정산 계산기</b><span style="font-size:14px;color:var(--mute)">퇴직금+연차수당+실업급여 합산</span></a><a href="../wage/" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">진짜 시급 계산기</b><span style="font-size:14px;color:var(--mute)">알바 공고 시급·직장인 진짜 시급</span></a></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 참고용 계산기입니다. 정확한 금액은 홈택스 연말정산 미리보기에서 확인하세요.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['g','k','r','c','d','m','b','u'];
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const man=x=>(Math.round(x*10)/10).toLocaleString('ko-KR')+'만원';
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)&&n>0?n:0};
+
+function autoRate(g){return g<=3000?0.066:g<=8000?0.165:g<=15000?0.264:0.385}
+
+function calc(v){
+ const low=v.g<=7000;
+ let c=v.c,cul=v.u;if(!low){c+=cul;cul=0}
+ const T=v.g*0.25;let rem=T;
+ const take=x=>{const t=Math.min(x,rem);rem-=t;return x-t};
+ const cE=take(c),dE=take(v.d),uE=take(cul),mE=take(v.m),bE=take(v.b);
+ const used=c+v.d+cul+v.m+v.b;
+ const ded=.15*cE+.3*dE+.3*uE+.4*mE+.4*bE;
+ const lim=low?[300,350,400][v.k]:[250,275,300][v.k];
+ const base=Math.min(ded,lim),over=ded-base;
+ const cap=low?300:200,pool=(low?.3*uE:0)+.4*(mE+bE);
+ const add=Math.min(over,cap,pool);
+ return {low,T,used,ded,lim,base,cap,pool,add,total:base+add};
+}
+
+function read(){const v={};for(const i of ids)v[i]=$(i).value;
+ return {g:num(v.g),k:+v.k||0,r:v.r,c:num(v.c),d:num(v.d),m:num(v.m),b:num(v.b),u:num(v.u)}}
+
+function render(){
+ const v=read(),o=calc(v);
+ const rate=v.r==='auto'?autoRate(v.g):+v.r;
+ $('oTotal').textContent=won(o.total*1e4);
+ $('oTax').textContent=won(o.total*1e4*rate);
+ $('oRate').textContent='(세율 '+(rate*100).toFixed(1)+(v.r==='auto'?'% 추정)':'%)');
+ $('oT').textContent=man(Math.min(o.used,o.T))+' / '+man(o.T);
+ $('bT').style.width=(o.T?Math.min(100,o.used/o.T*100):0)+'%';
+ $('oB').textContent=man(o.base)+' / '+man(o.lim);
+ $('bB').style.width=Math.min(100,o.base/o.lim*100)+'%';
+ $('oA').textContent=man(o.add)+' / '+man(o.cap);
+ $('bA').style.width=Math.min(100,o.add/o.cap*100)+'%';
+
+ let tip;
+ if(v.g<=0)tip='<b>총급여</b>를 먼저 입력해 주세요.';
+ else if(o.used<o.T)tip='아직 <b>25% 문턱까지 '+man(o.T-o.used)+'</b> 남았습니다. 문턱 전까지는 어떤 카드를 써도 공제가 똑같이 0원이니, <b>할인·포인트 혜택이 큰 신용카드</b>를 쓰는 게 유리합니다.';
+ else if(o.ded<o.lim)tip='문턱을 넘었습니다. 지금부터는 <b>체크카드·현금영수증(30%)이 신용카드(15%)의 2배</b> 공제입니다. 기본한도까지 <b>'+man(o.lim-o.ded)+'</b> 공제가 더 남았어요.';
+ else if(o.add<Math.min(o.cap,o.over=o.ded-o.base))tip='<b>기본한도를 다 채웠습니다.</b> 일반 소비는 더 써도 공제가 늘지 않아요. <b>전통시장·대중교통'+(o.low?'·문화체육':'')+'</b> 사용분만 추가한도 '+man(o.cap-o.add)+' 안에서 더 공제됩니다.';
+ else tip='<b>모든 한도를 채웠습니다.</b> 이제 공제보다는 카드 자체의 할인·포인트 혜택을 기준으로 고르세요.';
+ $('oTip').innerHTML=tip;
+
+ const kinds=[['c','신용카드'],['d','체크카드·현금영수증'],['m','전통시장'],['b','대중교통']];
+ if(o.low)kinds.push(['u','문화체육']);
+ const rows=kinds.map(([k,n])=>{const w={...v};w[k]+=10;const dd=(calc(w).total-o.total)*1e4;return {n,dd,tax:dd*rate}});
+ const best=Math.max(...rows.map(r=>r.dd));
+ $('oM').innerHTML=rows.map(r=>'<div class="m'+(r.dd>0&&r.dd===best?' best':'')+'"><div class="n">'+r.n+'</div><div class="v num">+'+won(r.dd)+'</div><div class="s">공제 증가 · 절세 약 '+won(r.tax)+'</div></div>').join('');
+
+ try{localStorage.setItem('ccd2026',JSON.stringify(ids.map(i=>$(i).value)))}catch(e){}
+}
+
+try{const s=JSON.parse(localStorage.getItem('ccd2026')||'null');if(Array.isArray(s))ids.forEach((i,n)=>{if(s[n]!=null)$(i).value=s[n]})}catch(e){}
+for(const i of ids)$(i).addEventListener('input',render);
+$('reset').addEventListener('click',()=>{for(const i of ['c','d','m','b','u'])$(i).value='0';render()});
+render();
+}
+</script>
+</body>
+</html>
