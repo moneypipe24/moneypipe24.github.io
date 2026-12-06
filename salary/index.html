@@ -162,7 +162,7 @@ const ids=['s','r','nt','fam','kid','ei'];
 const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
 const floor10=x=>Math.floor(x/10)*10;
-const LINKS=[['../card/','신용카드 소득공제 계산기','12월, 신용카드 vs 체크카드'],['../irp/','연금저축·IRP 세액공제 계산기','12월 31일까지 얼마 더 넣을까'],['../quit/','퇴사 정산 계산기','퇴직금+연차수당+실업급여 합산'],['../wage/','진짜 시급 계산기','알바 공고 시급·직장인 진짜 시급']];
+const LINKS=[["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
 $('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
 
 // 간이세액표(2026.2 개정) 월급여(천원) 기준 표본값, 공제대상가족 1~4명
