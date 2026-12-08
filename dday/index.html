@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="D-day 계산기. 원하는 날짜의 D-day와 며칠 뒤 날짜를 계산하고, 연말정산·종합소득세·부가세·자동차세·재산세 등 돈 관련 마감 일정을 D-day로 보여줍니다.">
+<meta property="og:title" content="돈 마감 D-day 계산기">
+<meta property="og:description" content="D-day 계산기. 원하는 날짜의 D-day와 며칠 뒤 날짜를 계산하고, 연말정산·종합소득세·부가세·자동차세·재산세 등 돈 관련 마감 일정을 D-day로 보여줍니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/dday/">
+<title>돈 마감 D-day 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">D-day + 세금·연말정산 마감 일정</span>
+  <h1>돈 마감 D-day 계산기</h1>
+  <p class="lead">원하는 날짜의 D-day와 100일 계산은 물론, 연말정산·종합소득세·자동차세·재산세처럼 놓치면 손해인 돈 마감 일정을 D-day로 모아 보여드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">올해 마지막 날까지</div>
+    <div class="val num" id="oVal">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>내 D-day 만들기</h2>
+  <div class="f"><label for="nm">무슨 날인가요?</label><div class="in"><input id="nm" value="올해 마지막 날" style="text-align:left"></div></div>
+  <div class="f"><label for="dt">날짜</label><div class="in"><input id="dt" type="date"></div></div>
+  <div class="f"><label for="add">오늘부터 며칠 뒤는?<small>100일·1000일 계산</small></label><div class="in"><input id="add" inputmode="numeric" value="100"><span>일 뒤</span></div></div>
+  <div class="f"><span class="l">보여줄 마감</span><div class="seg" id="who"><button type="button" data-v="all" aria-pressed="true">전체</button><button type="button" data-v="w" aria-pressed="false">직장인</button><button type="button" data-v="b" aria-pressed="false">사업자·프리랜서</button><button type="button" data-v="h" aria-pressed="false">집·차 있는 분</button></div></div>
+ </section>
+</main>
+<section class="sec wrap">
+ <h2>앞으로 12개월 돈 관련 마감 일정</h2>
+ <div class="list" id="oList"></div>
+ <p class="note">법정 신고·납부 기한은 주말이면 다음 월요일로 미뤄 표시했습니다. 공휴일·대체공휴일과 국세청·지자체의 기한 연장은 반영되지 않았으니, 정확한 날짜는 홈택스·위택스에서 확인하세요.</p>
+</section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>D-day는 어떻게 세나요?</summary><p>목표일까지 남은 날수를 셉니다. 오늘이 12월 1일이고 목표일이 12월 31일이면 D-30입니다. 목표일 당일은 D-day, 지난 날은 D+로 표시합니다.</p></details>
+ <details><summary>100일 계산은 왜 하루가 다른가요?</summary><p>연애·아기 100일처럼 시작한 날을 1일째로 세면 "시작일 + 99일"이 100일째가 됩니다. 이 계산기의 "며칠 뒤"는 오늘을 0일로 보고 더하는 방식이니, 기념일은 하루를 빼서 보세요.</p></details>
+ <details><summary>세금 마감일이 주말이면 어떻게 되나요?</summary><p>국세기본법에 따라 신고·납부 기한이 토요일·일요일·공휴일이면 그다음 날이 기한이 됩니다. 이 계산기는 주말만 자동으로 미뤄 표시합니다.</p></details>
+ <details><summary>연말정산 관련해서 연말에 챙길 것은?</summary><p>12월 31일까지 쓴 신용카드·체크카드와 연금저축·IRP 납입액이 올해 연말정산에 들어갑니다. 1월 15일부터는 홈택스 연말정산 간소화 서비스에서 자료를 내려받을 수 있습니다.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 법정 기한은 일반적인 기준이며, 연장·공휴일은 반영하지 않았습니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+
+// [월,일,이름,설명,대상]  대상: w 직장인, b 사업자·프리랜서, h 집·차, a 모두
+const E=[
+ [12,31,'연금저축·IRP 납입 마감','올해 세액공제 받을 납입 마감 (금융사별 마감 시간 확인)','w'],
+ [12,31,'카드 사용분 연말정산 반영 마감','12월 31일 결제분까지 올해 소득공제','w'],
+ [12,31,'자동차세 2기 납부','12월분 자동차세 (6개월분)','h'],
+ [1,15,'연말정산 간소화 서비스 열림','홈택스에서 공제 자료 조회·내려받기 시작','w'],
+ [1,25,'부가가치세 2기 확정신고','개인 일반과세자 하반기분 · 간이과세자 1년분','b'],
+ [1,31,'자동차세 연납 신청','1월에 1년치를 미리 내면 할인 (할인율은 위택스 확인)','h'],
+ [3,15,'근로·자녀장려금 반기 신청','전년도 하반기 근로소득분 (근로소득만 있는 경우)','w'],
+ [5,31,'종합소득세 신고·납부','사업·프리랜서·임대 등 전년도 소득 신고','b'],
+ [5,31,'근로·자녀장려금 정기 신청','전년도 소득 기준 · 모든 소득 유형','a'],
+ [6,30,'자동차세 1기 납부','6월분 자동차세 (6개월분)','h'],
+ [7,25,'부가가치세 1기 확정신고','개인 일반과세자 상반기분','b'],
+ [7,31,'재산세 1기 납부','주택분 절반 + 건축물분','h'],
+ [8,31,'주민세 납부','개인분·사업소분','a'],
+ [9,15,'근로·자녀장려금 반기 신청','올해 상반기 근로소득분','w'],
+ [9,30,'재산세 2기 납부','주택분 나머지 절반 + 토지분','h'],
+ [11,30,'종합소득세 중간예납','전년도 종합소득세 절반 미리 납부 (고지분)','b'],
+ [12,15,'종합부동산세 납부','공시가격 합계가 기준을 넘는 주택·토지 보유자','h']
+];
+let who='all';
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.v;$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+const shift=d=>{const w=d.getDay();if(w===6)d.setDate(d.getDate()+2);else if(w===0)d.setDate(d.getDate()+1);return d};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const lab=n=>n===0?'D-day':n>0?'D-'+n:'D+'+(-n);
+function upcoming(t){return E.map(e=>{let d=shift(new Date(t.getFullYear(),e[0]-1,e[1]));if(d<t)d=shift(new Date(t.getFullYear()+1,e[0]-1,e[1]));return {d,n:dd(t,d),e}}).sort((a,b)=>a.d-b.d)}
+function render(){
+ const t=today(),g=pd($('dt').value),nm=$('nm').value.trim()||'목표일';
+ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(g){const n=dd(t,g);$('oLab').textContent=nm+'까지';$('oVal').textContent=lab(n);$('oSub').innerHTML=fmt(g)+' · '+(n>=0?'<b>'+Math.floor(n/7)+'주 '+(n%7)+'일</b> 남음':'<b>'+(-n)+'일</b> 지남')}
+ else{$('oVal').textContent='-';$('oSub').textContent='날짜를 골라 주세요.'}
+ const k=Math.round(parseFloat($('add').value)||0),ad=new Date(t);ad.setDate(ad.getDate()+k);
+ const U=upcoming(t),flt=U.filter(x=>who==='all'||x.e[4]===who||x.e[4]==='a');
+ const nx=flt[0];
+ $('oSide').innerHTML='<div class="kv"><span>오늘부터 '+k+'일 뒤</span><b class="num">'+fmt(ad)+'</b><small>오늘('+fmt(t)+')을 0일로 계산</small></div>'+
+  (nx?'<div class="kv"><span>가장 가까운 돈 마감</span><b class="num">'+lab(nx.n)+'</b><small>'+nx.e[2]+' · '+fmt(nx.d)+'</small></div>':'')+
+  '<div class="kv"><span>올해 남은 날</span><b class="num">'+dd(t,new Date(t.getFullYear(),11,31))+'일</b><small>12월 31일까지 · 연금저축·카드 사용 연말정산 마감</small></div>';
+ $('oList').innerHTML=flt.map(x=>'<div class="it"><span class="st '+(x.n<=30?'soon':'past')+'">'+lab(x.n)+'</span><b>'+x.e[2]+'</b><span class="r">'+fmt(x.d)+'</span><small>'+x.e[3]+'</small></div>').join('');
+ const urgent=flt.filter(x=>x.n<=30);
+ $('oTip').innerHTML=urgent.length?'30일 안에 <b>'+urgent.length+'개</b>의 돈 마감이 있어요: '+urgent.map(x=>'<b>'+x.e[2]+'</b>('+lab(x.n)+')').join(', ')+'.':'앞으로 30일 안에는 큰 돈 마감이 없어요. 다음 마감은 <b>'+(nx?nx.e[2]+' '+lab(nx.n):'-')+'</b>입니다.';
+ try{localStorage.setItem('dday2026',JSON.stringify({nm:$('nm').value,dt:$('dt').value,add:$('add').value,who}))}catch(e){}
+}
+{const t=today();const d=new Date(t.getFullYear(),11,31);$('dt').value=iso(d)}
+try{const s=JSON.parse(localStorage.getItem('dday2026')||'null');if(s){$('nm').value=s.nm;$('dt').value=s.dt;$('add').value=s.add;who=s.who||'all';$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===who))}}catch(e){}
+
+['nm','dt','add'].forEach(id=>$(id).addEventListener('input',render));
+render();
+
+}
+</script>
+</body>
+</html>
