@@ -61,6 +61,7 @@ h1,h2{text-wrap:balance;margin:0}
     <div class="lab">예상 소득공제액</div>
     <div class="val num" id="oTotal">0원</div>
     <div class="sub">예상 절세액 <b class="num" id="oTax">0원</b> <span id="oRate"></span></div>
+    <div class="sub" id="oBack" style="margin-top:4px"></div>
    </div>
    <div class="gauges">
     <div class="g"><div class="row"><span>① 25% 문턱 (총급여 × 25%)</span><b class="num" id="oT"></b></div><div class="bar"><i id="bT" style="background:var(--gold)"></i></div></div>
@@ -197,6 +198,8 @@ function render(){
  const rate=v.r==='auto'?autoRate(v.g):+v.r;
  $('oTotal').textContent=won(o.total*1e4);
  $('oTax').textContent=won(o.total*1e4*rate);
+ const back=o.used?o.total*rate/o.used*100:0;
+ $('oBack').innerHTML=o.used?'카드로 쓴 '+man(o.used)+' 중 <b>'+back.toFixed(2)+'%</b>를 세금으로 돌려받는 셈 (100만원당 약 '+won(back*1e4)+')':'';
  $('oRate').textContent='(세율 '+(rate*100).toFixed(1)+(v.r==='auto'?'% 추정)':'%)');
  $('oT').textContent=man(Math.min(o.used,o.T))+' / '+man(o.T);
  $('bT').style.width=(o.T?Math.min(100,o.used/o.T*100):0)+'%';

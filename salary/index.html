@@ -49,6 +49,20 @@ h1,h2{text-wrap:balance;margin:0}
 .kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
 .tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
 .tip b{font-weight:900}
+.ratio{margin-top:18px;background:#16305a;border-radius:18px;padding:18px 22px}
+.ratio .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.ratio .rh b{font-size:22px;font-weight:900;color:#fff}
+.ratio .rh b.g{color:var(--gold)}
+.sbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 10px;background:#22406f}
+.sbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;min-width:0}
+.sbar .n{background:var(--gold);color:var(--navy)}
+.sbar .ins{background:#5f86c4;color:#fff}
+.sbar .tx{background:#e07a5f;color:#fff}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 18px;font-size:14px;color:#c9d3e6}
+.leg span{display:flex;justify-content:space-between;gap:8px}
+.leg em{font-style:normal;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.leg .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.ratio .cmp{margin-top:10px;font-size:14px;color:#9fb0cc}
 @media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
@@ -65,6 +79,7 @@ h1,h2{text-wrap:balance;margin:0}
    </div>
    <div class="side" id="oSide"></div>
   </div>
+  <div class="ratio" id="oRatio"></div>
   <div class="tip" id="oTip"></div>
  </div>
 </header>
@@ -128,7 +143,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 <section class="brk wrap">
  <h2>월급 공제 내역 비교</h2>
  <div class="scroll"><table>
-  <thead><tr><th>항목</th><th>2026년</th><th>2027년</th><th>차이</th></tr></thead>
+  <thead><tr><th>항목</th><th>2026년</th><th>2027년</th><th>차이</th><th>2027 비율</th></tr></thead>
   <tbody id="oT"></tbody>
  </table></div>
 </section>
@@ -211,11 +226,18 @@ function render(){
   '<div class="kv"><span>2026년 월 실수령액</span><b class="num">'+won(a.net)+'</b><small>올해 연봉 '+won(s)+' 기준</small></div>'+
   '<div class="kv"><span>연봉 동결 시 2027년</span><b class="num">'+won(flat.net)+'</b><small>4대보험 인상으로 월 '+won(a.net-flat.net)+' 줄어듦</small></div>'+
   '<div class="kv"><span>실수령 유지에 필요한 인상률</span><b class="num">'+(need*100).toFixed(2)+'%</b><small>이만큼은 올라야 올해와 같은 금액을 받음</small></div>';
+ const pc=x=>b.m?(x/b.m*100):0,f1=x=>x.toFixed(1)+'%';
+ const ins=b.np+b.hi+b.ltc+b.ei,tax=b.it+b.lt;
+ const pN=pc(b.net),pI=pc(ins),pT=pc(tax),aN=a.m?a.net/a.m*100:0;
+ $('oRatio').innerHTML='<div class="rh"><span>2027년 월 세전 '+won(b.m)+' 중</span><span>실수령 <b class="g">'+f1(pN)+'</b> · 공제 <b>'+f1(100-pN)+'</b></span></div>'+
+  '<div class="sbar" role="img" aria-label="실수령 '+f1(pN)+', 4대보험 '+f1(pI)+', 세금 '+f1(pT)+'"><i class="n" style="width:'+pN+'%">'+(pN>12?'실수령 '+f1(pN):'')+'</i><i class="ins" style="width:'+pI+'%">'+'</i><i class="tx" style="width:'+pT+'%">'+'</i></div>'+
+  '<div class="leg"><span><span><i class="dot" style="background:var(--gold)"></i>실수령</span><em>'+f1(pN)+'</em></span>'+[['국민연금',b.np,'#5f86c4'],['건강보험',b.hi,'#5f86c4'],['장기요양',b.ltc,'#5f86c4'],['고용보험',b.ei,'#5f86c4'],['소득세',b.it,'#e07a5f'],['지방소득세',b.lt,'#e07a5f']].map(r=>'<span><span><i class="dot" style="background:'+r[2]+'"></i>'+r[0]+'</span><em>'+f1(pc(r[1]))+'</em></span>').join('')+'</div>'+
+  '<div class="cmp">2026년에는 '+f1(aN)+'를 받았어요 → 2027년 '+f1(pN)+' ('+(pN-aN>=0?'+':'')+(pN-aN).toFixed(1)+'%p)</div>';
  const inc=rr>0?(d/a.net)/rr:0;
  $('oTip').innerHTML=!s?'올해 연봉을 넣어 주세요.':rr<=0?'연봉이 동결되면 4대보험 인상 때문에 <b>월 '+won(a.net-flat.net)+'</b>, 1년이면 약 <b>'+won((a.net-flat.net)*12)+'</b> 덜 받습니다. 연봉 협상 때 최소 <b>'+(need*100).toFixed(2)+'%</b> 인상을 기준으로 삼아 보세요.':'연봉은 <b>'+(rr*100).toFixed(1)+'%</b> 오르지만 실수령액은 <b>'+(d/a.net*100).toFixed(1)+'%</b>만 늘어납니다. 세금 구간과 4대보험 인상 때문에 인상분의 약 <b>'+Math.round(inc*100)+'%</b>만 체감되는 셈이에요.';
  const rows=[['월 세전 급여',a.m,b.m],['국민연금',-a.np,-b.np],['건강보험',-a.hi,-b.hi],['장기요양',-a.ltc,-b.ltc],['고용보험',-a.ei,-b.ei],['소득세',-a.it,-b.it],['지방소득세',-a.lt,-b.lt]];
- $('oT').innerHTML=rows.map(r=>{const df=r[2]-r[1];return '<tr><td>'+r[0]+'</td><td>'+won(r[1])+'</td><td>'+won(r[2])+'</td><td class="'+(df>0?'up':df<0?'down':'')+'">'+(df>0?'+':'')+won(df)+'</td></tr>'}).join('')+
-  '<tr class="sum"><td>월 실수령액</td><td>'+won(a.net)+'</td><td>'+won(b.net)+'</td><td class="'+(d>0?'up':d<0?'down':'')+'">'+(d>0?'+':'')+won(d)+'</td></tr>';
+ $('oT').innerHTML=rows.map(r=>{const df=r[2]-r[1];return '<tr><td>'+r[0]+'</td><td>'+won(r[1])+'</td><td>'+won(r[2])+'</td><td class="'+(df>0?'up':df<0?'down':'')+'">'+(df>0?'+':'')+won(df)+'</td><td>'+(b.m?(Math.abs(r[2])/b.m*100).toFixed(1)+'%':'')+'</td></tr>'}).join('')+
+  '<tr class="sum"><td>월 실수령액</td><td>'+won(a.net)+'</td><td>'+won(b.net)+'</td><td class="'+(d>0?'up':d<0?'down':'')+'">'+(d>0?'+':'')+won(d)+'</td><td>'+(b.m?(b.net/b.m*100).toFixed(1)+'%':'')+'</td></tr>';
  try{localStorage.setItem('sal2027',JSON.stringify(ids.map(k=>$(k).value)))}catch(e){}
 }
 try{const sv=JSON.parse(localStorage.getItem('sal2027')||'null');if(Array.isArray(sv))ids.forEach((k,n)=>{if(sv[n]!=null)$(k).value=sv[n]})}catch(e){}

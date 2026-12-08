@@ -199,7 +199,7 @@ function alba(){
  $('oLab').textContent='이 공고의 시급 (주휴수당 포함 기준)';
  $('oVal').textContent=won(hourly);
  $('oSub').innerHTML='주 <b>'+(+wk.toFixed(1))+'시간</b> 근무 · 하루 '+(+dh.toFixed(1))+'시간 × '+days+'일';
- $('oBadge').innerHTML=wk&&pay?'<span class="badge '+(ok?'ok':'bad')+'">'+(ok?$('aYr').value+'년 최저임금 이상':$('aYr').value+'년 최저임금 미달')+'</span>':'';
+ $('oBadge').innerHTML=wk&&pay?'<span class="badge '+(ok?'ok':'bad')+'">'+(ok?$('aYr').value+'년 최저임금 이상':$('aYr').value+'년 최저임금 미달')+' · 최저시급의 '+Math.round(hourly/mw*100)+'%</span>':'';
  const top=Math.max(hourly,raw,mw)*1.1||1;
  $('oRows').innerHTML=
   rowHTML('주휴수당 포함 기준 시급',won(hourly),'최저임금 비교 기준 · 월 유급 '+Math.round(legalH)+'시간',hourly/top*100,'var(--gold)')+

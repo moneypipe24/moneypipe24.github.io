@@ -217,12 +217,14 @@ function render(){
  const v=read(),o=calc(v);
  if(!o){$('oSum').textContent='-';$('oTip').innerHTML='<p><b>입사일과 퇴사일</b>을 확인해 주세요.</p>';return}
  $('oSum').textContent=won(o.total);
- $('oSub').textContent='재직 '+Math.floor(o.days/365)+'년 '+(o.days%365)+'일 · 이직일 '+fmt(o.quit);
+ const mw=num(v.w)*1e4;
+ $('oSub').textContent='재직 '+Math.floor(o.days/365)+'년 '+(o.days%365)+'일 · 이직일 '+fmt(o.quit)+(mw&&o.total?' · 월급의 '+(o.total/mw).toFixed(1)+'개월치':'');
  const t=o.total||1;
  $('sR').style.width=o.ret/t*100+'%';$('sA').style.width=o.ann/t*100+'%';$('sU').style.width=o.ub/t*100+'%';
- $('oR').textContent=won(o.ret);$('oRs').textContent=o.days>=365?'1일 평균임금 '+won(o.avg)+' 기준':'재직 1년 미만이라 대상 아님';
- $('oA').textContent=won(o.ann);$('oAs').textContent=o.lv+'일 × 1일 통상임금 '+won(o.ordDay);
- $('oU').textContent=won(o.ub);
+ const pp=x=>o.total?' ('+Math.round(x/o.total*100)+'%)':'';
+ $('oR').textContent=won(o.ret)+pp(o.ret);$('oRs').textContent=o.days>=365?'1일 평균임금 '+won(o.avg)+' 기준':'재직 1년 미만이라 대상 아님';
+ $('oA').textContent=won(o.ann)+pp(o.ann);$('oAs').textContent=o.lv+'일 × 1일 통상임금 '+won(o.ordDay);
+ $('oU').textContent=won(o.ub)+pp(o.ub);
  $('oUs').textContent=o.eligible?'하루 '+won(o.daily)+' × '+o.ndays+'일 ('+o.yr+'년 기준)':(v.rs==='vol'?'자진 퇴사는 원칙적으로 대상 아님':'고용보험 가입 180일 미만');
 
  const tips=[];

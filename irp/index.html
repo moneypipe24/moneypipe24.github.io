@@ -214,7 +214,7 @@ function render(){
 
  const pp=Math.min(p,600),ip=b0-pp;
  $('tP').style.width=pp/9+'%';$('tI').style.width=ip/9+'%';$('tX').style.width=(b1-b0)/9+'%';
- $('oFill').textContent=man(b1)+' / 900만원';
+ $('oFill').textContent=man(b1)+' / 900만원 ('+Math.round(Math.min(100,b1/900*100))+'%)';
 
  $('oXP').textContent=man(pl.xp);$('oXI').textContent=man(pl.xi);
  $('oWhy').textContent=v.pref==='p'

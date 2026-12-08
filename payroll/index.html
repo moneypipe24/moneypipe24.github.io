@@ -48,6 +48,15 @@ h1,h2{text-wrap:balance;margin:0}
 .kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
 .tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
 .tip b{font-weight:900}
+.ratio{margin-top:18px;background:#16305a;border-radius:18px;padding:18px 22px}
+.ratio .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.ratio .rh b{font-size:22px;font-weight:900;color:var(--gold)}
+.sbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 10px;background:#22406f}
+.sbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;min-width:0;color:#0f2340}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 18px;font-size:14px;color:#c9d3e6}
+.leg>span{display:flex;justify-content:space-between;gap:8px}
+.leg em{font-style:normal;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.leg .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 @media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
@@ -63,6 +72,7 @@ h1,h2{text-wrap:balance;margin:0}
    </div>
    <div class="side" id="oSide"></div>
   </div>
+  <div class="ratio" id="oRatio"></div>
   <div class="tip" id="oTip"></div>
  </div>
 </header>
@@ -186,12 +196,12 @@ function empIns(gross,mh){
 }
 function calc(){
  const big=$('big').value==='1',useIns=$('ins').value==='1';
- let tot=0,gross=0,ins=0,hol=0,t26=0,t27=0;const rows=[];
+ let tot=0,gross=0,ins=0,hol=0,t26=0,t27=0,bs=0,ov=0;const rows=[];
  emps.forEach((e,i)=>{
   const r=Math.max(0,+String(e.r).replace(/[^0-9.]/g,'')||0);
   const p=pay(e,r,big),s=useIns?empIns(p.gross,p.mh):0;
   const el=$('w'+i);if(el)el.value=(+p.w.toFixed(1))+'시간';
-  gross+=p.gross;ins+=s;hol+=p.holP;tot+=p.gross+s;
+  gross+=p.gross;ins+=s;hol+=p.holP;tot+=p.gross+s;bs+=p.base;ov+=p.otP;
   const a=pay(e,M26,big),b=pay(e,M27,big);t26+=a.gross;t27+=b.gross;
   const chip=p.w>=15?'<span class="chip ok">대상</span>':'<span class="chip no">15시간 미만</span>';
   const low=r&&r<M27?' <span class="chip warn">2027 최저 미달</span>':'';
@@ -204,6 +214,11 @@ function calc(){
   '<div class="kv"><span>주휴수당 합계 (월)</span><b class="num">'+won(hol)+'</b><small>주 15시간 이상 직원만 해당</small></div>'+
   '<div class="kv"><span>1월 최저임금 인상 영향</span><b class="num">+'+won(t27-t26)+'</b><small>같은 근무표를 최저시급으로 줄 때, 10,320원 → 10,700원</small></div>'+
   '<div class="kv"><span>1년 인건비 (지금 근무표 유지 시)</span><b class="num">'+Math.round(tot*12/1e4).toLocaleString('ko-KR')+'만원</b><small>사업주 4대보험 '+(useIns?'포함':'제외')+'</small></div>';
+ const P=x=>tot?x/tot*100:0,F=x=>x.toFixed(1)+'%';
+ const parts=[['기본급',bs,'#f2b632'],['주휴수당',hol,'#7fb2ff'],['연장 가산',ov,'#5fd393'],['사업주 4대보험',ins,'#e07a5f']].filter(r=>r[1]>0);
+ $('oRatio').innerHTML=tot?'<div class="rh"><span>월 인건비 '+won(tot)+' 중</span><span>기본급 외 추가 비용 <b>'+F(100-P(bs))+'</b></span></div>'+
+  '<div class="sbar" role="img" aria-label="'+parts.map(r=>r[0]+' '+F(P(r[1]))).join(', ')+'">'+parts.map(r=>'<i style="width:'+P(r[1])+'%;background:'+r[2]+'">'+(P(r[1])>14?r[0]:'')+'</i>').join('')+'</div>'+
+  '<div class="leg">'+parts.map(r=>'<span><span><i class="dot" style="background:'+r[2]+'"></i>'+r[0]+'</span><em>'+F(P(r[1]))+'</em></span>').join('')+'</div>':'';
  const under=emps.filter(e=>{const r=+String(e.r).replace(/[^0-9.]/g,'')||0;return r&&r<M27}).map(e=>esc(e.n));
  $('oTip').innerHTML=under.length?'<b>'+under.join(', ')+'</b>의 시급이 2027년 최저시급 10,700원보다 낮습니다. <b>1월 1일 근무분부터</b> 10,700원 이상으로 올려야 해요.':'모든 직원 시급이 2027년 최저시급 이상입니다. 최저시급으로 주는 근무표라면 1월부터 인건비가 월 <b>'+won(t27-t26)+'</b> 늘어납니다.';
  try{localStorage.setItem('pay2027',JSON.stringify({e:emps,b:$('big').value,i:$('ins').value}))}catch(e){}
