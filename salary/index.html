@@ -140,6 +140,33 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .foot{font-size:14px;color:var(--mute);padding-block:0 30px}
 .foot a{color:var(--gold-ink);font-weight:700}
 </style>
+
+<style>
+.rank{padding-block:10px 24px}
+.rank h2{font-size:22px;font-weight:900;margin:6px 0 4px}
+.rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.rk .bx{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rk .bx span{display:block;font-size:14px;color:var(--mute)}
+.rk .bx b{display:block;font-size:32px;font-weight:900;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.rk .bx small{font-size:14px;color:var(--mute);line-height:1.5}
+.pbar{position:relative;height:16px;border-radius:9px;background:linear-gradient(90deg,var(--line),var(--gold));margin:14px 4px 6px}
+.pbar i{position:absolute;top:-6px;width:4px;height:28px;border-radius:2px;background:var(--ink)}
+.pbar em{position:absolute;top:-30px;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}
+.plab{position:relative;height:36px;font-size:13px;color:var(--mute);margin:0 4px}.plab span{position:absolute;top:0;transform:translateX(-50%);text-align:center;line-height:1.3;white-space:nowrap}.plab span:first-child{transform:none}.plab span:last-child{transform:translateX(-100%);text-align:right}
+.rrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.rrow label{font-weight:700}
+.rrow select{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:8px 10px;min-height:44px}
+.rrow select option{background:var(--paper);color:var(--ink)}
+</style>
+<section class="rank wrap">
+ <h2>내 연봉, 근로자 중 몇 등일까?</h2>
+ <p class="note">위에 넣은 2026년 연봉(비과세 수당 제외)을 국세청·국가데이터처 통계와 비교합니다.</p>
+ <div class="rrow"><label for="age">나이</label><select id="age"></select><label for="sex">성별</label><select id="sex"><option value="">선택 안 함</option><option value="m">남성</option><option value="f">여성</option></select></div>
+ <div class="rk" id="oRank"></div>
+ <div style="margin-top:22px" id="oBar"></div>
+ <p class="note" id="oRankNote"></p>
+ <details style="margin-top:10px"><summary>계산 방법과 한계</summary><p class="note" style="margin-top:8px">전체 순위는 국세청 「근로소득 백분위(천분위) 자료」 2024년 귀속(연말정산 신고자 약 2,108만 명 전수)의 구간별 평균 총급여를 이어서 추정했습니다. 같은 나이대 순위는 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 5세 단위 평균·중위 월소득으로 소득 분포(로그정규분포)를 만들어 추정한 값이라 오차가 있습니다. 성별·연령대 평균은 국세통계 「근로소득 연말정산 신고 현황(성, 연령)」 2024년 귀속입니다. 통계는 2024년 소득 기준이라, 그 뒤 임금이 오른 만큼 지금 순위는 실제보다 조금 높게 나올 수 있습니다. 중간에 입사·퇴사한 사람도 포함된 수치입니다.</p></details>
+</section>
 <section class="brk wrap">
  <h2>월급 공제 내역 비교</h2>
  <div class="scroll"><table>
@@ -241,8 +268,36 @@ function render(){
  try{localStorage.setItem('sal2027',JSON.stringify(ids.map(k=>$(k).value)))}catch(e){}
 }
 try{const sv=JSON.parse(localStorage.getItem('sal2027')||'null');if(Array.isArray(sv))ids.forEach((k,n)=>{if(sv[n]!=null)$(k).value=sv[n]})}catch(e){}
-for(const k of ids)$(k).addEventListener('input',render);
-render();
+
+// ---- 연봉 순위 ----
+const PT=[[0,100],[1000,85],[2000,74],[2500,67],[3000,57],[3417,50],[4000,41],[5000,30],[6000,23],[7000,17],[8000,13],[9117,10],[10000,7.4],[15000,2.4],[20000,0.94],[30000,0.4],[100000,0.05]];
+function topPct(w){if(w<=0)return 100;for(let i=1;i<PT.length;i++){const[a,pa]=PT[i-1],[b,pb]=PT[i];if(w<=b)return pa+(pb-pa)*(w-a)/(b-a)}return 0.05}
+function wageAt(p){for(let i=1;i<PT.length;i++){const[a,pa]=PT[i-1],[b,pb]=PT[i];if(p>=pb)return a+(b-a)*(pa-p)/(pa-pb)}return 100000}
+const AG=[[20,200,210],[25,304,284],[30,368,333],[35,430,372],[40,464,389],[45,474,368],[50,464,324],[55,424,287],[60,319,230]];
+const SX={m:[[0,2809],[30,5000],[40,6754],[50,7288],[60,4518],[70,3325]],f:[[0,2516],[30,3769],[40,4156],[50,3619],[60,2329],[70,1590]]};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const ncdf=z=>0.5*(1+erf(z/Math.SQRT2));
+function ageTop(w,age){const g=AG.reduce((p,r)=>age>=r[0]?r:p,AG[0]);const med=g[2]*12,mean=g[1]*12;const sg=Math.max(0.45,Math.sqrt(Math.max(0,2*Math.log(mean/med))));return {top:100*(1-ncdf((Math.log(Math.max(w,1))-Math.log(med))/sg)),band:g[0],med}}
+$('age').innerHTML=Array.from({length:51},(_,i)=>i+20).map(a=>'<option value="'+a+'">'+a+'세</option>').join('');$('age').value=40;
+try{const r=JSON.parse(localStorage.getItem('salrank')||'null');if(r){$('age').value=r.a;$('sex').value=r.s}}catch(e){}
+function rank(){
+ const w=Math.max(0,num($('s').value)-num($('nt').value)*12),age=+$('age').value,sx=$('sex').value;
+ const t=topPct(w),A=ageTop(w,age),gap10=Math.max(0,9117-w),gap1=Math.max(0,19953-w);
+ const fm=x=>x>=10000?(Math.floor(x/10000)+'억'+(Math.round(x%10000)?' '+Math.round(x%10000).toLocaleString('ko-KR')+'만원':'원')):Math.round(x).toLocaleString('ko-KR')+'만원';
+ const pf=p=>p<1?p.toFixed(2):p<10?p.toFixed(1):Math.round(p);
+ let h='<div class="bx"><span>전체 근로자 중</span><b>상위 '+pf(t)+'%</b><small>100명 중 약 '+Math.max(1,Math.round(t))+'등 · 국세청 2024년 귀속 약 2,108만 명 기준</small></div>'+
+  '<div class="bx"><span>'+A.band+'~'+(A.band+4)+'세 근로자 중 (추정)</span><b>상위 '+pf(A.top)+'%</b><small>이 나이대 중간 연봉 약 '+fm(A.med)+' · 국가데이터처 2024 기준</small></div>';
+ if(sx){const tb=SX[sx].reduce((p,r)=>age>=r[0]?r:p,SX[sx][0]);const lab=(tb[0]?tb[0]+'대':'30세 미만')+' '+(sx==='m'?'남성':'여성');h+='<div class="bx"><span>'+lab+' 평균 연봉과 비교</span><b>'+(w>=tb[1]?'+':'-')+fm(Math.abs(w-tb[1]))+'</b><small>'+lab+' 평균 '+fm(tb[1])+' · 내 연봉은 평균의 '+Math.round(w/tb[1]*100)+'%</small></div>'}
+ else h+='<div class="bx"><span>상위 10%가 되려면</span><b>'+(gap10?'+'+fm(gap10):'이미 상위 10%')+'</b><small>'+(gap10?'상위 10% 경계 약 9,117만원까지':'상위 1%(약 2억원)까지 '+fm(gap1))+'</small></div>';
+ $('oRank').innerHTML=h;
+ const pos=Math.min(99.5,Math.max(0.5,100-t));
+ $('oBar').innerHTML='<div class="pbar" style="background:linear-gradient(90deg,var(--line) 0%,var(--line) 50%,var(--gold) 90%,#e07a5f 100%)" role="img" aria-label="전체 근로자 중 상위 '+pf(t)+'%"><i style="left:'+pos+'%"></i><em style="left:'+pos+'%">나 (상위 '+pf(t)+'%)</em></div><div class="plab"><span style="left:0">하위</span><span style="left:50%">중간<br>3,417만</span><span style="left:90%;transform:translateX(-50%);text-align:center">상위 10%<br>9,117만</span></div>';
+ $('oRankNote').textContent='비교 기준 연봉: '+fm(w)+' (2026년 연봉에서 비과세 수당 연 '+fm(num($('nt').value)*12)+'을 뺀 총급여)';
+ try{localStorage.setItem('salrank',JSON.stringify({a:$('age').value,s:sx}))}catch(e){}
+}
+['age','sex'].forEach(k=>$(k).addEventListener('change',rank));
+for(const k of ids)$(k).addEventListener('input',()=>{render();rank()});
+render();rank();
 }
 </script>
 </body>
