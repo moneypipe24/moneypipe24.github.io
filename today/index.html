@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="오늘의 재물운. 띠만 고르면 오늘의 일진으로 보는 띠별 재물운, 행운의 색·숫자, 오늘의 돈 습관과 이번 주 재물운 흐름을 매일 새로 보여드립니다.">
+<meta property="og:title" content="오늘의 재물운">
+<meta property="og:description" content="오늘의 재물운. 띠만 고르면 오늘의 일진으로 보는 띠별 재물운, 행운의 색·숫자, 오늘의 돈 습관과 이번 주 재물운 흐름을 매일 새로 보여드립니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/today/">
+<title>오늘의 재물운</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">매일 바뀌는 띠별 돈 운세</span>
+  <h1>오늘의 재물운</h1>
+  <p class="lead">띠만 고르면 오늘의 일진으로 보는 재물운과 행운의 색·숫자, 오늘 실천할 돈 습관 하나를 알려드립니다. 이번 주 흐름과 12띠 전체 운세도 함께 볼 수 있어요.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">오늘의 재물운</div>
+    <div class="val" id="oVal" style="letter-spacing:2px">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>내 띠 고르기</h2>
+  <div class="pick" id="pk" style="grid-template-columns:repeat(auto-fill,minmax(64px,1fr))"></div>
+  <div class="f" style="margin-top:8px"><label for="dt">날짜<small>다른 날도 볼 수 있어요</small></label><div class="in"><input id="dt" type="date"></div></div>
+ </section>
+</main>
+<section class="sec wrap">
+ <h2>이번 주 나의 재물운</h2>
+ <div class="scroll"><table id="oW" style="min-width:560px"></table></div>
+</section>
+<section class="sec wrap">
+ <h2>오늘의 띠별 재물운</h2>
+ <div class="list" id="oList"></div>
+ <p class="note">재미로 보는 콘텐츠입니다. 그날의 일진(날짜의 간지)과 띠의 합·충 관계로 계산하며, 같은 날·같은 띠는 누구에게나 같은 결과가 나옵니다. 사주 새해는 입춘 기준이라 1~2월 초 생일은 전년도 띠일 수 있어요.</p>
+</section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>오늘의 재물운은 어떻게 정하나요?</summary><p>그날의 일진(예: 계해일)과 내 띠의 관계를 봅니다. 서로 잘 맞는 육합·삼합이면 점수가 오르고, 부딪히는 충·형이면 내려갑니다. 그날 천간이 내 띠의 재물 기운에 해당하는지도 반영합니다.</p></details>
+ <details><summary>매일 바뀌나요?</summary><p>네. 날짜가 바뀌면 일진이 바뀌어 결과도 자동으로 바뀝니다. 날짜를 바꿔 이번 주, 다음 주 재물운도 미리 볼 수 있어요.</p></details>
+ <details><summary>내 띠를 정확히 알려면?</summary><p>사주에서는 입춘(2월 4일 무렵)부터 새해로 봅니다. 1~2월 초에 태어났다면 사주 재물운 계산기에서 정확한 띠를 확인해 보세요.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 재미로 보는 콘텐츠입니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../saju/", "사주 재물운 계산기", "사주팔자로 보는 돈 버는 스타일·2027 재물운"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+const GAN='갑을병정무기경신임계',JI='자축인묘진사오미신유술해',GANH='甲乙丙丁戊己庚辛壬癸',JIH='子丑寅卯辰巳午未申酉戌亥';
+const ANI=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const EL=['목','화','토','금','수'],ELC={목:'#3fa66b',화:'#e05a4f',토:'#c9962b',금:'#9aa4b2',수:'#3a6fd8'};
+const GEL=[0,0,1,1,2,2,3,3,4,4],JEL=[4,2,0,0,2,1,1,2,3,3,2,4];
+function jdn(y,m,d){const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045}
+function sunLon(jd){const T=(jd-2451545)/36525,r=Math.PI/180;const L0=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*r;
+ const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);const O=(125.04-1934.136*T)*r;
+ return ((L0+C-0.00569-0.00478*Math.sin(O))%360+360)%360}
+// y,m,d,h,mi: 한국 표준시. hour<0 이면 시간 모름
+function saju(y,m,d,h,mi,fix){
+ const jd=jdn(y,m,d)-0.5+((h<0?12:h)+(mi||0)/60-9)/24;const lon=sunLon(jd);
+ let yy=y;if(m<=2&&lon>=270&&lon<315)yy--;
+ const ys=((yy-4)%10+10)%10,yb=((yy-4)%12+12)%12;
+ const mIdx=Math.floor(((lon-315+360)%360)/30);const mb=(mIdx+2)%12,ms=(ys*2+2+mIdx)%10;
+ // 시: 경도 보정(-30분) 후 23시부터 자시
+ let H=h,MI=mi||0,dy=y,dm=m,dd=d;
+ if(h>=0&&fix){let t=H*60+MI-30;if(t<0){t+=1440;const dt=new Date(y,m-1,d-1);dy=dt.getFullYear();dm=dt.getMonth()+1;dd=dt.getDate()}H=Math.floor(t/60);MI=t%60}
+ let dj=jdn(dy,dm,dd);if(h>=0&&H>=23)dj++;
+ const di=(dj+49)%60,ds=di%10,db=di%12;
+ let hs=null,hb=null;if(h>=0){hb=Math.floor(((H+1)%24)/2);hs=(ds*2+hb)%10}
+ return {y:[ys,yb],m:[ms,mb],d:[ds,db],h:hs==null?null:[hs,hb],ani:ANI[yb],yy}
+}
+function elCount(p){const c=[0,0,0,0,0];for(const k of['y','m','d','h']){if(!p[k])continue;c[GEL[p[k][0]]]++;c[JEL[p[k][1]]]++}return c}
+// 일간 기준 관계: 비겁(같음) 식상(내가 생) 재성(내가 극) 관성(나를 극) 인성(나를 생)
+const REL=(me,o)=>['비겁','식상','재성','관성','인성'][(o-me+5)%5];
+function dayPillarOf(date){const dj=jdn(date.getFullYear(),date.getMonth()+1,date.getDate());const di=(dj+49)%60;return [di%10,di%12]}
+const HE=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+const SAM=[[8,0,4],[11,3,7],[2,6,10],[5,9,1]];
+const HYUNG=[[0,3],[2,5],[5,8],[1,10],[10,7],[1,7]];
+function rel2(a,b){if(a===b)return['같은 기운',0];if(HE.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)))return['육합',2];if((a-b+12)%12===6)return['충',-2];if(SAM.some(g=>g.includes(a)&&g.includes(b)))return['삼합',1];if(HYUNG.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)))return['형',-1];return['보통',0]}
+function hsh(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+// 띠 a(0~11) 의 날짜 date 재물운
+function luck(a,date){const[ds,db]=dayPillarOf(date);const r=rel2(a,db);const me=JEL[a],se=GEL[ds];const rr=REL(me,se);
+ let sc=3+r[1]+(rr==='재성'?1:rr==='비겁'?-1:0);const k=date.getFullYear()*1e4+(date.getMonth()+1)*100+date.getDate();sc+=((hsh(k+'-'+a)%3)-1)*0.5;sc=Math.max(1,Math.min(5,Math.round(sc)));
+ return {sc,r,rr,ds,db,h:hsh(k+':'+a)}}
+const MSG={5:['들어오는 돈의 흐름이 좋은 날이에요. 미뤄 둔 정산·환급 신청을 오늘 처리해 보세요.','작은 기회가 수입으로 이어지기 좋은 날입니다. 제안이나 연락에 적극적으로 답해 보세요.','계획해 둔 저축·투자를 실행하기 좋은 날이에요. 자동이체를 하나 늘려 보는 건 어떨까요.'],
+ 4:['무난하게 돈이 모이는 날이에요. 이번 달 예산을 한 번 점검해 두면 좋아요.','협상이나 견적 비교에 운이 따르는 날입니다. 같은 물건도 한 번 더 비교해 보세요.','작은 혜택을 챙기기 좋은 날이에요. 포인트·쿠폰 만료일을 확인해 보세요.'],
+ 3:['평범한 하루예요. 큰돈보다 작은 새는 돈을 막는 데 집중해 보세요.','현상 유지가 최선인 날입니다. 충동구매 장바구니는 내일 다시 보세요.','돈 문제는 서두르지 않는 게 좋은 날이에요. 결정은 한 번 더 확인하고 내리세요.'],
+ 2:['지출이 생기기 쉬운 날이에요. 약속 자리에서 계산을 몰아서 하지 않도록 조심하세요.','계약·결제는 꼼꼼히 확인하세요. 자동결제 내역을 점검하기 좋은 날입니다.','감정적인 소비를 조심할 날이에요. 기분 전환 쇼핑은 금액 한도를 정해 두세요.'],
+ 1:['돈이 새기 쉬운 날이에요. 보증, 돈 빌려주기, 큰 결제는 오늘은 피하세요.','예상 못 한 지출에 대비하세요. 비상금 통장이 있다면 오늘은 손대지 않는 게 좋아요.','투자·계약 같은 큰 결정은 미루는 게 좋은 날입니다. 오늘은 기록만 해 두세요.']};
+const TIPS=['연금저축·IRP는 12월 31일까지 넣어야 올해 세액공제를 받아요.','안 쓰는 구독 서비스 하나만 해지해도 1년에 10만원 넘게 아낄 수 있어요.','월급날 저축부터 자동이체로 빼 두는 "선저축"이 가장 확실한 재테크예요.','신용카드 사용액이 총급여의 25%를 넘으면 체크카드로 바꾸는 게 공제에 유리해요.','숨은 환급금은 정부24·카드포인트 통합조회로 한 번에 찾을 수 있어요.','경조사비는 관계별 기준을 정해 두면 고민과 지출이 함께 줄어요.','포인트·마일리지 소멸 예정 내역을 한 번 확인해 보세요.','비상금은 생활비 3~6개월치를 따로 두면 급할 때 대출을 피할 수 있어요.','보험은 1년에 한 번 보장 내용과 보험료를 점검해 보세요.','장보기 전에 목록을 적으면 충동구매가 크게 줄어요.','통신비는 알뜰폰 요금제로 바꾸면 크게 줄일 수 있어요.','연말정산 간소화 서비스는 1월 15일부터 열려요.','청년이라면 청년 정책 나이(만 19~34세)가 지나기 전에 혜택을 챙기세요.','자동차세는 1월에 1년치를 미리 내면 할인받을 수 있어요.','카드 실적을 채우려고 쓰는 돈이 혜택보다 크지 않은지 따져 보세요.'];
+const COL=['초록','빨강','노랑','하양','검정'];
+
+let A=6;
+try{const s=localStorage.getItem('todayAni')||localStorage.getItem('myAni');if(s!=null&&s!=='')A=+s}catch(e){}
+$('pk').innerHTML=ANI.map((n,i)=>'<button type="button" data-v="'+i+'">'+n+'</button>').join('');
+$('pk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A=+b.dataset.v;render()});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('dt').value=iso(today());
+const star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function render(){
+ const d=pd($('dt').value)||today();
+ $('pk').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===A));
+ const L=luck(A,d),msg=MSG[L.sc][L.h%3],tip=TIPS[hsh(iso(d))%TIPS.length];
+ const fav=(JEL[A]+4)%5;
+ $('oLab').textContent=fmt(d)+' '+ANI[A]+'띠 재물운';
+ $('oVal').textContent=star(L.sc);
+ $('oSub').innerHTML='오늘의 일진 <b>'+GAN[L.ds]+JI[L.db]+'일('+GANH[L.ds]+JIH[L.db]+')</b> · '+ANI[A]+'띠와 <b>'+L.r[0]+'</b>';
+ $('oSide').innerHTML='<div class="kv"><span>행운의 색</span><b>'+COL[fav]+'</b><small>'+ANI[A]+'띠를 돕는 '+EL[fav]+'의 기운</small></div><div class="kv"><span>행운의 숫자</span><b class="num">'+(L.h%9+1)+' · '+((L.h>>>4)%9+1)+'</b></div><div class="kv" style="grid-template-columns:minmax(0,1fr)"><span>오늘의 돈 습관</span><small style="color:#e1e7f2;font-size:14px">'+tip+'</small></div>';
+ $('oTip').innerHTML=msg;
+ const days=[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()-((d.getDay()+6)%7)+i);return x});
+ $('oW').innerHTML='<thead><tr><th>띠</th>'+days.map(x=>'<th>'+(x.getMonth()+1)+'/'+x.getDate()+'('+'일월화수목금토'[x.getDay()]+')</th>').join('')+'</tr></thead><tbody><tr class="on"><td>'+ANI[A]+'띠</td>'+days.map(x=>'<td style="text-align:center">'+luck(A,x).sc+'</td>').join('')+'</tr></tbody>';
+ $('oList').innerHTML=ANI.map((n,i)=>{const l=luck(i,d);return '<div class="it"><span class="st '+(l.sc>=4?'now':l.sc<=2?'soon':'past')+'">'+star(l.sc)+'</span><b>'+n+'띠</b><span class="r">'+l.r[0]+'</span><small>'+MSG[l.sc][l.h%3]+'</small></div>'}).join('');
+ try{localStorage.setItem('todayAni',String(A))}catch(e){}
+}
+$('dt').addEventListener('input',render);
+render();
+
+}
+</script>
+</body>
+</html>

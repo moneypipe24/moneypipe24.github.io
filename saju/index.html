@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="사주 재물운 계산기. 생년월일시로 사주팔자(만세력)를 계산하고 오행 분포, 재성, 돈 버는 스타일과 2027년 정미년 재물운을 재미로 알려드립니다.">
+<meta property="og:title" content="사주 재물운 계산기">
+<meta property="og:description" content="사주 재물운 계산기. 생년월일시로 사주팔자(만세력)를 계산하고 오행 분포, 재성, 돈 버는 스타일과 2027년 정미년 재물운을 재미로 알려드립니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/saju/">
+<title>사주 재물운 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">사주팔자 + 2027 정미년 재물운</span>
+  <h1>사주 재물운 계산기</h1>
+  <p class="lead">생년월일과 태어난 시간으로 사주팔자를 계산하고, 오행 분포와 재성(財星)으로 나의 돈 버는 스타일과 2027년 재물운을 알려드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">나의 돈 버는 스타일</div>
+    <div class="val" id="oVal" style="font-size:clamp(36px,6vw,56px)">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>생년월일시 입력</h2>
+  <div class="f"><label for="bd">생년월일<small>양력 기준</small></label><div class="in"><input id="bd" type="date" value="1980-05-15"></div></div>
+  <div class="f"><label for="bt">태어난 시간<small>모르면 비워 두세요</small></label><div class="in"><input id="bt" type="time" value=""></div></div>
+  <div class="f"><span class="l">시간 보정<small>한국 표준시와 실제 해 시각 차이</small></span><label class="chk"><input type="checkbox" id="fix" checked><span>30분 보정 (보통 사용)</span></label></div>
+ </section>
+</main>
+<section class="sec wrap">
+ <h2>나의 사주팔자</h2>
+ <div class="scroll"><table id="oP" style="min-width:0;text-align:center"></table></div>
+ <div class="grid2" style="margin-top:14px" id="oList"></div>
+ <p class="note">재미로 보는 콘텐츠입니다. 사주 풀이는 과학적으로 검증된 것이 아니니 중요한 돈 결정은 실제 숫자로 판단하세요. 음력 생일은 양력으로 바꿔 넣어야 하며, 1954~1961년과 1987~1988년 일부 기간의 표준시·서머타임은 반영하지 않았습니다.</p>
+</section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>사주팔자는 어떻게 계산하나요?</summary><p>태어난 해·달·날·시를 각각 하늘의 기운(천간 10개)과 땅의 기운(지지 12개)의 조합으로 바꾼 여덟 글자입니다. 해는 설날이 아니라 입춘, 달은 매달 절기(경칩·청명 등)를 기준으로 바뀌는데, 이 계산기는 태양의 위치로 절기 시각을 직접 계산합니다.</p></details>
+ <details><summary>왜 띠가 생각과 다르게 나오나요?</summary><p>사주에서는 1월 1일이나 설날이 아니라 입춘(보통 2월 4일 무렵)부터 새해로 봅니다. 그래서 1~2월 초에 태어났다면 전년도 띠가 나올 수 있습니다.</p></details>
+ <details><summary>재성(財星)이 뭔가요?</summary><p>태어난 날의 천간(일간)이 이기는 오행을 재성이라 하고, 전통적으로 돈·재물을 뜻한다고 봅니다. 예를 들어 일간이 나무(목)라면 나무가 뿌리내리는 흙(토)이 재성입니다.</p></details>
+ <details><summary>2027년은 어떤 해인가요?</summary><p>2027년은 정미년(丁未年), 붉은 양의 해입니다. 천간 정(丁)은 불(화), 지지 미(未)는 흙(토)의 기운입니다. 사주 새해는 2027년 2월 4일 입춘부터 시작합니다.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 재미로 보는 콘텐츠이며 투자 판단의 근거가 아닙니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../today/", "오늘의 재물운", "띠별 오늘의 돈 운세·이번 주 흐름"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+const GAN='갑을병정무기경신임계',JI='자축인묘진사오미신유술해',GANH='甲乙丙丁戊己庚辛壬癸',JIH='子丑寅卯辰巳午未申酉戌亥';
+const ANI=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const EL=['목','화','토','금','수'],ELC={목:'#3fa66b',화:'#e05a4f',토:'#c9962b',금:'#9aa4b2',수:'#3a6fd8'};
+const GEL=[0,0,1,1,2,2,3,3,4,4],JEL=[4,2,0,0,2,1,1,2,3,3,2,4];
+function jdn(y,m,d){const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045}
+function sunLon(jd){const T=(jd-2451545)/36525,r=Math.PI/180;const L0=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*r;
+ const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);const O=(125.04-1934.136*T)*r;
+ return ((L0+C-0.00569-0.00478*Math.sin(O))%360+360)%360}
+// y,m,d,h,mi: 한국 표준시. hour<0 이면 시간 모름
+function saju(y,m,d,h,mi,fix){
+ const jd=jdn(y,m,d)-0.5+((h<0?12:h)+(mi||0)/60-9)/24;const lon=sunLon(jd);
+ let yy=y;if(m<=2&&lon>=270&&lon<315)yy--;
+ const ys=((yy-4)%10+10)%10,yb=((yy-4)%12+12)%12;
+ const mIdx=Math.floor(((lon-315+360)%360)/30);const mb=(mIdx+2)%12,ms=(ys*2+2+mIdx)%10;
+ // 시: 경도 보정(-30분) 후 23시부터 자시
+ let H=h,MI=mi||0,dy=y,dm=m,dd=d;
+ if(h>=0&&fix){let t=H*60+MI-30;if(t<0){t+=1440;const dt=new Date(y,m-1,d-1);dy=dt.getFullYear();dm=dt.getMonth()+1;dd=dt.getDate()}H=Math.floor(t/60);MI=t%60}
+ let dj=jdn(dy,dm,dd);if(h>=0&&H>=23)dj++;
+ const di=(dj+49)%60,ds=di%10,db=di%12;
+ let hs=null,hb=null;if(h>=0){hb=Math.floor(((H+1)%24)/2);hs=(ds*2+hb)%10}
+ return {y:[ys,yb],m:[ms,mb],d:[ds,db],h:hs==null?null:[hs,hb],ani:ANI[yb],yy}
+}
+function elCount(p){const c=[0,0,0,0,0];for(const k of['y','m','d','h']){if(!p[k])continue;c[GEL[p[k][0]]]++;c[JEL[p[k][1]]]++}return c}
+// 일간 기준 관계: 비겁(같음) 식상(내가 생) 재성(내가 극) 관성(나를 극) 인성(나를 생)
+const REL=(me,o)=>['비겁','식상','재성','관성','인성'][(o-me+5)%5];
+function dayPillarOf(date){const dj=jdn(date.getFullYear(),date.getMonth()+1,date.getDate());const di=(dj+49)%60;return [di%10,di%12]}
+
+const STY=[
+ ['큰 나무형','꾸준히 키우는 장기 성장형입니다. 적립식 투자나 연금처럼 시간이 돈을 불려 주는 방식이 잘 맞아요.','한번 정하면 잘 바꾸지 않아 손절이 늦을 수 있어요.'],
+ ['덩굴형','사람과 관계 속에서 기회를 잡습니다. 협업·부업·소개로 들어오는 수입이 강점이에요.','부탁을 거절하지 못해 나가는 돈이 생기기 쉬워요.'],
+ ['태양형','드러내고 알리는 일로 돈을 법니다. 영업, 강의, 콘텐츠처럼 나를 보여 주는 일이 잘 맞아요.','씀씀이가 크고 한턱내는 일이 잦아요.'],
+ ['촛불형','섬세한 전문성으로 꾸준히 법니다. 기술·자격증이 곧 몸값이 되는 타입이에요.','걱정이 많아 좋은 기회를 놓치기도 해요.'],
+ ['큰 산형','안정을 중시합니다. 예금, 내 집 마련처럼 흔들리지 않는 자산을 차곡차곡 쌓아요.','변화에 느려 금리·제도 변화를 늦게 챙길 수 있어요.'],
+ ['텃밭형','알뜰한 관리형입니다. 가계부, 할인, 포인트를 잘 챙기는 살림꾼이에요.','작은 돈을 아끼다 큰 기회를 놓칠 수 있어요.'],
+ ['쇠·바위형','결단력과 실행력이 강합니다. 이직, 사업처럼 한 번에 크게 점프하는 길이 열려 있어요.','충동적인 큰 결정을 조심하세요.'],
+ ['보석형','품질과 가치를 압니다. 제값 하는 것에 투자하고 브랜드를 만드는 데 강해요.','품위 유지비가 새는 구멍이 될 수 있어요.'],
+ ['바다형','흐름을 읽는 정보력이 강점입니다. 투자 감각이 좋고 여러 수입원을 만들 수 있어요.','너무 넓게 벌려 관리가 안 될 수 있어요.'],
+ ['이슬비형','꼼꼼하게 챙기는 타입입니다. 절세, 지원금, 혜택을 놓치지 않는 것이 큰 무기예요.','소심해서 필요한 투자도 미룰 수 있어요.']];
+const Y27={재성:['돈이 들어오는 해','2027년 정미년의 불·흙 기운이 당신의 재물(재성)에 해당해요. 수입을 늘릴 기회가 오는 만큼, 나가는 돈 관리가 승부처입니다.','card'],
+ 식상:['아이디어가 돈이 되는 해','2027년 기운이 당신의 표현·재능(식상)에 해당해요. 부업, 콘텐츠, 새로운 일로 수입원을 하나 더 만들기 좋은 해입니다.','wage'],
+ 관성:['일과 책임이 커지는 해','2027년 기운이 당신의 직장·명예(관성)에 해당해요. 승진·연봉 협상의 기회로 삼되, 지출은 보수적으로 가져가세요.','salary'],
+ 인성:['몸값을 올리는 해','2027년 기운이 당신의 배움·문서(인성)에 해당해요. 공부, 자격증, 계약처럼 미래 수입을 키우는 준비에 좋은 해입니다.','age'],
+ 비겁:['경쟁과 동업을 조심할 해','2027년 기운이 당신과 같은 기운(비겁)이에요. 사람이 모이는 만큼 돈도 나가기 쉬우니 보증·돈 빌려주기는 특히 조심하세요.','gift']};
+const LK={card:['신용카드 소득공제 계산기','../card/'],wage:['진짜 시급 계산기','../wage/'],salary:['연봉 실수령액·순위 계산기','../salary/'],age:['만 나이·혜택 계산기','../age/'],gift:['축의금·조의금 계산기','../gift/'],irp:['연금저축·IRP 계산기','../irp/'],today:['오늘의 재물운','../today/']};
+const tm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?[+m[1],+m[2]]:null};
+function render(){
+ const b=pd($('bd').value);if(!b){$('oVal').textContent='-';return}
+ const t=tm($('bt').value),p=saju(b.getFullYear(),b.getMonth()+1,b.getDate(),t?t[0]:-1,t?t[1]:0,$('fix').checked);
+ const me=GEL[p.d[0]],c=elCount(p),cols=[['시',p.h],['일',p.d],['월',p.m],['년',p.y]];
+ $('oP').innerHTML='<thead><tr>'+cols.map(x=>'<th style="text-align:center">'+x[0]+'주</th>').join('')+'</tr></thead><tbody><tr>'+cols.map(x=>'<td style="text-align:center;font-size:20px"><b style="color:'+(x[1]?ELC[EL[GEL[x[1][0]]]]:'')+'">'+(x[1]?GANH[x[1][0]]+'</b><br><small>'+GAN[x[1][0]]+' · '+EL[GEL[x[1][0]]]:'?</b><br><small>시간 모름')+'</small></td>').join('')+'</tr><tr>'+cols.map(x=>'<td style="text-align:center;font-size:20px"><b style="color:'+(x[1]?ELC[EL[JEL[x[1][1]]]]:'')+'">'+(x[1]?JIH[x[1][1]]+'</b><br><small>'+JI[x[1][1]]+' · '+EL[JEL[x[1][1]]]:'?</b><br><small>')+'</small></td>').join('')+'</tr></tbody>';
+ const wealth=(me+2)%5,out=(me+1)%5,wc=c[wealth],oc=c[out],tot=c.reduce((a,b)=>a+b,0);
+ const st=STY[p.d[0]];
+ $('oLab').textContent='나의 돈 버는 스타일';
+ $('oVal').textContent=st[0];
+ $('oSub').innerHTML='일간 <b>'+GAN[p.d[0]]+'('+GANH[p.d[0]]+')·'+EL[me]+'</b> · '+p.ani+'띠 · 재성('+EL[wealth]+') <b>'+wc+'개</b>';
+ const r1=REL(me,1),r2=REL(me,2),y=Y27[r1]||Y27.비겁,y2=Y27[r2];
+ $('oSide').innerHTML='<div class="kv" style="grid-template-columns:minmax(0,1fr)"><span>오행 분포</span><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:6px">'+c.map((n,i)=>'<i style="width:'+(n/tot*100)+'%;background:'+ELC[EL[i]]+'"></i>').join('')+'</div><small>'+c.map((n,i)=>EL[i]+' '+n).join(' · ')+(c.indexOf(0)>=0?' · 없는 기운: '+c.map((n,i)=>n?'':EL[i]).filter(Boolean).join(', '):'')+'</small></div>'+
+  '<div class="kv" style="grid-template-columns:minmax(0,1fr)"><span>2027년 정미년 재물운</span><b>'+y[0]+'</b><small>정(丁, 불)은 '+r1+', 미(未, 흙)는 '+r2+'에 해당</small></div>';
+ const wtxt=wc===0?'사주에 재성이 없는 편이라, 돈을 쫓기보다 <b>실력이 돈을 부르는</b> 타입입니다. 월급·전문성 중심으로 벌고 <b>자동이체 저축</b>으로 지키는 방식이 잘 맞아요.':wc<=2?'재성이 적당히 있어 <b>버는 힘과 지키는 힘이 균형</b>을 이룹니다. 수입원을 하나 더 만들면 재물이 크게 늘 수 있어요.':'재성이 많아 <b>돈이 드나드는 흐름이 큰</b> 타입입니다. 들어오는 만큼 나가기도 쉬우니 지출 관리와 세금 혜택 챙기기가 핵심이에요.';
+ $('oTip').innerHTML=wtxt;
+ $('oList').innerHTML=
+  '<div class="mb"><h3>강점 · '+st[0]+'</h3><p>'+st[1]+'</p></div>'+
+  '<div class="mb"><h3>조심할 점</h3><p>'+st[2]+'</p></div>'+
+  '<div class="mb"><h3>2027년 · '+y[0]+'</h3><p>'+y[1]+(y2&&r2!==r1?' 또 미(未)의 흙 기운은 '+r2+'에 해당해 "'+y2[0]+'"의 성격도 함께 있어요.':'')+'</p></div>'+
+  '<div class="mb"><h3>'+(oc?'부업·재능 운':'수입원 늘리기')+'</h3><p>'+(oc?'식상(재능·표현) 기운이 '+oc+'개 있어 아이디어나 기술로 돈을 만드는 부업이 잘 맞는 편이에요.':'식상(재능·표현) 기운이 적어, 새로운 일을 벌이기보다 지금 하는 일의 몸값을 올리는 쪽이 유리해요.')+'</p></div>'+
+  '<div class="mb"><h3>추천 계산기</h3><p><a href="'+LK[y[2]][1]+'" style="color:var(--gold-ink);font-weight:700">'+LK[y[2]][0]+' →</a><br><a href="../today/" style="color:var(--gold-ink);font-weight:700">오늘의 띠별 재물운 보기 →</a></p></div>';
+ try{localStorage.setItem('saju2026',JSON.stringify({bd:$('bd').value,bt:$('bt').value,fix:$('fix').checked}));localStorage.setItem('myAni',String(p.y[1]))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem('saju2026')||'null');if(s){$('bd').value=s.bd;$('bt').value=s.bt||'';$('fix').checked=s.fix!==false}}catch(e){}
+['bd','bt','fix'].forEach(id=>$(id).addEventListener('input',render));$('fix').addEventListener('change',render);
+render();
+
+}
+</script>
+</body>
+</html>
