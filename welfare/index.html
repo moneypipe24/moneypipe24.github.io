@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="기초연금·복지 자격 계산기. 2027년 기준 중위소득으로 생계·의료·주거·교육급여 기준과 예상 생계급여, 부모님 기초연금 소득인정액을 간단히 계산합니다.">
+<meta property="og:title" content="기초연금·복지 자격 계산기">
+<meta property="og:description" content="기초연금·복지 자격 계산기. 2027년 기준 중위소득으로 생계·의료·주거·교육급여 기준과 예상 생계급여, 부모님 기초연금 소득인정액을 간단히 계산합니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/welfare/">
+<title>기초연금·복지 자격 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">2027 기준 중위소득 · 기초연금</span>
+  <h1>기초연금·복지 자격 계산기</h1>
+  <p class="lead">가구원 수와 소득으로 기준 중위소득 몇 %인지, 생계·의료·주거·교육급여 기준에 드는지, 부모님이 기초연금 대상인지 간단히 확인해 드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">4인 가구 기준 중위소득 대비</div>
+    <div class="val num" id="oVal">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <div class="f"><span class="l">무엇을 볼까요</span><div class="seg" id="mode"><button type="button" data-v="bs" aria-pressed="true">기초생활보장 급여</button><button type="button" data-v="bp" aria-pressed="false">기초연금 (만 65세+)</button></div></div>
+  <div id="boxBs">
+  <h2>우리 집 정보</h2>
+  <div class="f"><label for="hh">가구원 수<small>주민등록상 함께 사는 가족</small></label><div class="in"><select id="hh"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select><span>인 가구</span></div></div>
+  <div class="f"><label for="ri">월 소득인정액<small>모르면 월 소득(세전)으로 대략 넣어 보세요</small></label><div class="in"><input id="ri" inputmode="numeric" value="200"><span>만원</span></div></div>
+  </div>
+  <div id="boxBp" hidden>
+  <h2>어르신 가구 정보</h2>
+  <div class="f"><span class="l">가구 형태</span><div class="seg" id="cp"><button type="button" data-v="1" aria-pressed="true">혼자(단독)</button><button type="button" data-v="2" aria-pressed="false">부부</button></div></div>
+  <div class="f"><label for="work">월 근로소득<small>부부면 두 분 합계 · 세전</small></label><div class="in"><input id="work" inputmode="numeric" value="0"><span>만원</span></div></div>
+  <div class="f"><label for="oth">기타 월 소득<small>국민연금·임대·이자 등</small></label><div class="in"><input id="oth" inputmode="numeric" value="60"><span>만원</span></div></div>
+  <div class="f"><label for="prop">집·토지 등 재산<small>주택 공시가격, 전세보증금 등</small></label><div class="in"><input id="prop" inputmode="numeric" value="25000"><span>만원</span></div></div>
+  <div class="f"><label for="fin">예금·적금 등 금융재산</label><div class="in"><input id="fin" inputmode="numeric" value="3000"><span>만원</span></div></div>
+  <div class="f"><label for="debt">대출 등 부채</label><div class="in"><input id="debt" inputmode="numeric" value="0"><span>만원</span></div></div>
+  <div class="f"><label for="reg">사는 곳</label><div class="in"><select id="reg"><option value="13500">특별시·광역시 (대도시)</option><option value="8500" selected>시 지역 (중소도시)</option><option value="7250">군 지역 (농어촌)</option></select></div></div>
+  </div>
+ </section>
+</main>
+<section class="sec wrap" id="secBs">
+ <h2>2027년 기초생활보장 급여 선정기준 (월)</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>가구원</th><th>기준 중위소득</th><th>생계급여 32%</th><th>의료급여 40%</th><th>주거급여 48%</th><th>교육급여 50%</th></tr></thead>
+  <tbody id="oT"></tbody>
+ </table></div>
+ <p class="note">2027년 기준 중위소득(보건복지부 중앙생활보장위원회, 2026.7.28 의결)과 급여별 선정기준입니다. 생계급여는 선정기준 금액에서 소득인정액을 뺀 만큼 받습니다. 소득인정액은 소득에 집·차·예금 같은 재산을 소득으로 바꾼 금액을 더한 것이라, 정확한 값은 복지로 모의계산이나 보건복지상담센터 129에서 확인하세요.</p>
+</section>
+<section class="sec wrap" id="secBp" hidden>
+ <h2>기초연금 소득인정액 계산 방법 (간이)</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>항목</th><th>계산</th><th>금액(월)</th></tr></thead>
+  <tbody id="oT2"></tbody>
+ </table></div>
+ <p class="note">2026년 기준을 썼습니다: 선정기준액 단독 247만 원·부부 395만 2천 원, 근로소득 116만 원 공제 후 70% 반영, 기본재산 공제(대도시 1억 3,500만 원·중소도시 8,500만 원·농어촌 7,250만 원), 금융재산 2,000만 원 공제, 재산은 연 4%를 월로 나눠 소득으로 환산. 2027년 선정기준액은 1월 초 발표됩니다. 자동차·고가 회원권, 무료 임차, 국민연금 연계 감액 등은 반영하지 않은 간이 계산이니 국민연금공단 1355나 복지로에서 꼭 확인하세요.</p>
+</section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>기준 중위소득이 뭔가요?</summary><p>우리나라 가구를 소득 순으로 줄 세웠을 때 가운데에 있는 소득을 정부가 정한 값입니다. 2027년에는 6.7% 올라 1인 가구 월 273만 6,042원, 4인 가구 월 692만 9,885원입니다. 80여 개 복지 사업의 선정 기준으로 쓰입니다.</p></details>
+ <details><summary>생계급여는 안 돼도 다른 급여는 받을 수 있나요?</summary><p>네. 급여마다 기준선이 달라 생계급여(32%)는 안 되더라도 의료급여(40%), 주거급여(48%), 교육급여(50%)는 해당될 수 있습니다.</p></details>
+ <details><summary>자녀가 돈을 잘 벌면 부모님 기초연금을 못 받나요?</summary><p>기초연금은 어르신 본인과 배우자의 소득·재산만 봅니다. 자녀 소득은 따지지 않으니 미리 포기하지 말고 신청해 보세요.</p></details>
+ <details><summary>2027년 기초연금은 얼마인가요?</summary><p>2027년 1~3월은 2026년과 같은 월 34만 9,700원(단독 기준)입니다. 4월부터 소득 구간별로 달리 주는 개편이 추진되고 있으며, 부부가 함께 받으면 각각 일정 비율을 감액합니다. 자세한 내용은 24시머니파이프 블로그의 기초연금 글을 참고하세요.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 정부 공식 판정이 아닌 간이 참고 계산입니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../cartax/", "자동차세 연납 계산기", "1월 연납하면 얼마 아낄까"], ["../elec/", "전기요금 계산기", "누진 단계 + 가전별 추가 요금"], ["../sebae/", "세뱃돈 계산기", "2027 설 세뱃돈·부모님 용돈 총액"], ["../saju/", "사주 재물운 계산기", "사주팔자로 보는 돈 버는 스타일·2027 재물운"], ["../today/", "오늘의 재물운", "띠별 오늘의 돈 운세·이번 주 흐름"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+
+const MED=[2736042,4480645,5718091,6929885,8063019,9129201];
+const LIV=[875533,1433806,1829789,2217563,2580166,2921344],MDC=[1094417,1792258,2287236,2771954,3225208,3651680];
+const R=[['생계급여',.32,LIV],['의료급여',.40,MDC],['주거급여',.48,null],['교육급여',.50,null]];
+const std=(i,j)=>R[j][2]?R[j][2][i]:Math.floor(MED[i]*R[j][1]);
+let mode='bs',cp=1;
+const seg=(id,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);render()});
+seg('mode',v=>mode=v);seg('cp',v=>cp=+v);
+const n=v=>{const x=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(x)&&x>0?x:0};
+const man=x=>(Math.round(x/1000)/10).toLocaleString('ko-KR')+'만원';
+function render(){
+ $('boxBs').hidden=mode!=='bs';$('boxBp').hidden=mode!=='bp';$('secBs').hidden=mode!=='bs';$('secBp').hidden=mode!=='bp';
+ if(mode==='bs'){
+  const i=+$('hh').value-1,ri=n($('ri').value)*10000,pct=ri/MED[i]*100;
+  const ok=R.map((r,j)=>ri<=std(i,j));
+  const liv=Math.max(0,LIV[i]-ri);
+  $('oLab').textContent=(i+1)+'인 가구 기준 중위소득 대비';
+  $('oVal').textContent=pct.toFixed(1)+'%';
+  $('oSub').innerHTML=ok.some(x=>x)?'<b>'+R.filter((r,j)=>ok[j]).map(r=>r[0]).join('·')+'</b> 기준 이하예요':'4가지 급여 기준(중위소득 50%)보다 높아요';
+  $('oSide').innerHTML=R.map((r,j)=>'<div class="kv"><span>'+r[0]+' ('+Math.round(r[1]*100)+'%)</span><b class="num">'+(ok[j]?'✓ 기준 이하':'✗ 기준 초과')+'</b><small>'+(i+1)+'인 기준 '+std(i,j).toLocaleString('ko-KR')+'원'+(j===0&&ok[0]?' · 예상 생계급여 월 '+liv.toLocaleString('ko-KR')+'원':'')+'</small></div>').join('');
+  $('oTip').innerHTML=ok[0]?'생계급여는 기준 금액에서 소득인정액을 뺀 <b>월 약 '+man(liv)+'</b>을 받는 구조입니다. 재산과 부양의무자 기준 등에 따라 달라지니 <b>행정복지센터나 복지로</b>에서 신청·상담해 보세요.':ok.some(x=>x)?'생계급여 기준은 넘지만 <b>'+R.filter((r,j)=>ok[j]).map(r=>r[0]).join('·')+'</b>는 해당될 수 있어요. 기준선이 오르는 1월은 다시 신청해 보기 좋은 시기입니다.':'기초생활보장 급여 기준보다는 높지만, 기준 중위소득은 다른 복지 사업(청년 지원, 장학금, 바우처 등)에도 쓰여요. <b>'+pct.toFixed(0)+'%</b>를 기억해 두면 각종 지원 자격을 확인할 때 편합니다.';
+  $('oT').innerHTML=MED.map((m,k)=>'<tr'+(k===i?' class="on"':'')+'><td>'+(k+1)+'인</td><td>'+m.toLocaleString('ko-KR')+'</td>'+R.map((r,j)=>'<td>'+std(k,j).toLocaleString('ko-KR')+'</td>').join('')+'</tr>').join('');
+ }else{
+  const sel=cp===1?2470000:3952000;
+  const work=n($('work').value)*10000,oth=n($('oth').value)*10000;
+  const inc=Math.max(0,work-1160000)*0.7+oth;
+  const base=+$('reg').value*10000;
+  const pr=n($('prop').value)*10000,fin=n($('fin').value)*10000,debt=n($('debt').value)*10000;
+  const net=Math.max(0,pr-base)+Math.max(0,fin-20000000)-debt;
+  const asset=Math.max(0,net)*0.04/12,tot=inc+asset;
+  const ok=tot<=sel;
+  const amt=cp===1?349700:Math.round(349700*0.8)*2;
+  $('oLab').textContent=(cp===1?'단독가구':'부부가구')+' 소득인정액 (간이)';
+  $('oVal').textContent='월 '+man(tot);
+  $('oSub').innerHTML='선정기준액 <b>'+man(sel)+'</b> '+(ok?'이하 → <b>기초연금 대상일 가능성이 높아요</b>':'초과 → 대상이 아닐 가능성이 높아요');
+  $('oSide').innerHTML='<div class="kv"><span>소득평가액</span><b class="num">'+man(inc)+'</b><small>근로소득 116만 원 공제 후 70% + 기타 소득</small></div>'+
+   '<div class="kv"><span>재산의 소득환산액</span><b class="num">'+man(asset)+'</b><small>공제 후 재산 × 연 4% ÷ 12</small></div>'+
+   '<div class="kv"><span>2027년 1~3월 기초연금</span><b class="num">'+(ok?'월 '+amt.toLocaleString('ko-KR')+'원':'-')+'</b><small>'+(cp===1?'단독 기준연금액':'부부 각 20% 감액 후 두 분 합계')+' · 국민연금 연계 감액 제외</small></div>';
+  $('oTip').innerHTML=ok?'간이 계산으로는 <b>기초연금을 받을 수 있는 범위</b>입니다. 기초연금은 <b>신청해야</b> 받으니 국민연금공단 1355, 행정복지센터, 복지로에서 신청하세요. 만 65세 생일이 속한 달의 한 달 전부터 신청할 수 있습니다.':'선정기준액보다 <b>'+man(tot-sel)+'</b> 높게 나왔어요. 다만 2027년 선정기준액은 1월 초에 오를 예정이고, 실제 조사에서 빠지는 공제도 있으니 경계선 근처라면 한 번 신청해 보세요.';
+  $('oT2').innerHTML='<tr><td>근로소득</td><td>('+man(work)+' − 116만원) × 70%</td><td>'+man(Math.max(0,work-1160000)*0.7)+'</td></tr><tr><td>기타 소득</td><td>국민연금·임대·이자 등</td><td>'+man(oth)+'</td></tr><tr><td>일반재산</td><td>'+man(pr)+' − 기본재산 '+man(base)+'</td><td>'+man(Math.max(0,pr-base))+'</td></tr><tr><td>금융재산</td><td>'+man(fin)+' − 2,000만원</td><td>'+man(Math.max(0,fin-20000000))+'</td></tr><tr><td>부채</td><td>재산에서 뺌</td><td>−'+man(debt)+'</td></tr><tr class="on"><td>소득인정액</td><td>소득평가액 + 재산 × 4% ÷ 12</td><td>'+man(tot)+'</td></tr>';
+ }
+ try{localStorage.setItem('welfare2027',JSON.stringify({mode,cp,v:['hh','ri','work','oth','prop','fin','debt','reg'].map(id=>$(id).value)}))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem('welfare2027')||'null');if(s){mode=s.mode;cp=s.cp;['hh','ri','work','oth','prop','fin','debt','reg'].forEach((id,k)=>$(id).value=s.v[k]);$('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===mode));$('cp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===cp))}}catch(e){}
+['hh','ri','work','oth','prop','fin','debt','reg'].forEach(id=>$(id).addEventListener('input',render));
+render();
+
+}
+</script>
+</body>
+</html>
