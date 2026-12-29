@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="부가세 계산기. 합계 금액에서 공급가액과 부가가치세 10%를 나누거나, 공급가액에 부가세를 더한 합계를 계산합니다.">
+<meta property="og:title" content="부가세 계산기">
+<meta property="og:description" content="부가세 계산기. 합계 금액에서 공급가액과 부가가치세 10%를 나누거나, 공급가액에 부가세를 더한 합계를 계산합니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/vat/">
+<title>부가세 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">공급가액 ↔ 합계 금액</span>
+  <h1>부가세 계산기</h1>
+  <p class="lead">합계 금액에서 부가세를 빼거나, 공급가액에 부가세 10%를 더한 금액을 바로 계산해 드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">부가세</div>
+    <div class="val num" id="oVal">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>금액</h2>
+  <div class="f"><span class="l">입력한 금액은</span><div class="seg" id="dir"><button type="button" data-v="t" aria-pressed="true">합계(부가세 포함)</button><button type="button" data-v="s" aria-pressed="false">공급가액(부가세 별도)</button></div></div>
+  <div class="f"><label for="amt">금액<small></small></label><div class="in"><input id="amt" inputmode="decimal" value="110"><span>만원</span></div></div>
+
+ </section>
+</main>
+<section class="sec wrap"><h2>합계 금액별 공급가액·부가세</h2><div class="scroll"><table><thead><tr><th>합계</th><th>공급가액</th><th>부가세</th></tr></thead><tbody id="oT"></tbody></table></div>
+<p class="note">일반과세자 부가가치세율 10% 기준입니다. 합계에서 공급가액은 합계 ÷ 1.1을 원 단위 반올림하고 부가세는 합계 − 공급가액으로 계산했습니다(세금계산서 작성 관행). 간이과세자는 업종별 부가가치율(15~40%) × 10%로 실제 납부세액이 훨씬 적습니다.</p></section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>부가세 신고는 언제 하나요?</summary><p>개인 일반과세자는 1월 25일(지난해 7~12월분)과 7월 25일(1~6월분)에 신고·납부합니다. 간이과세자는 1년에 한 번, 1월 25일에 신고합니다.</p></details>
+ <details><summary>견적서에 "VAT 별도"면?</summary><p>적힌 금액은 공급가액이고, 실제로 낼 돈은 그 금액의 1.1배입니다.</p></details>
+ <details><summary>내가 낼 부가세는 어떻게 계산하나요?</summary><p>매출 때 받은 부가세에서 매입 때 낸 부가세(세금계산서·카드 영수증)를 뺀 금액을 냅니다. 사업용 지출은 꼭 적격증빙을 받아 두세요.</p></details>
+ <details><summary>면세 품목도 있나요?</summary><p>쌀·채소 같은 가공하지 않은 식료품, 의료·교육 서비스, 도서 등은 부가세가 없습니다.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 부가가치세법 10% 기준 참고용 계산입니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../naesin/", "내신 5등급제 계산기", "석차로 등급·평균 내신"], ["../annual/", "연차 계산기", "입사일 기준 연차·연차수당"], ["../insure/", "4대보험 계산기", "2027 요율 근로자·회사 부담"], ["../freelance/", "3.3% 계산기", "프리랜서 세전 ↔ 실수령액"], ["../taxcut/", "소득세 개편 절감액 계산기", "과표 상향·식대 25만 원"], ["../retire/", "퇴직금 계산기", "입사일·퇴사일로 예상 퇴직금"], ["../unemp/", "실업급여 계산기", "하루 금액·받는 날수·총액"], ["../weekly/", "주휴수당 계산기", "주휴수당·주급·월급"], ["../pyeong/", "평수 계산기", "㎡ ↔ 평 변환"], ["../realfee/", "부동산 중개보수(복비) 계산기", "매매·전세·월세 복비 상한"], ["../yearend/", "연말정산 환급 계산기", "13월의 월급 미리 보기"], ["../loan/", "대출 이자 계산기", "매달 내는 돈·총 이자 비교"], ["../saving/", "예금·적금 이자 계산기", "세후 이자·만기 수령액"], ["../cartax/", "자동차세 연납 계산기", "1월 연납하면 얼마 아낄까"], ["../elec/", "전기요금 계산기", "누진 단계 + 가전별 추가 요금"], ["../welfare/", "기초연금·복지 자격 계산기", "2027 기준 중위소득 몇 %?"], ["../sebae/", "세뱃돈 계산기", "2027 설 세뱃돈·부모님 용돈 총액"], ["../saju/", "사주 재물운 계산기", "사주팔자로 보는 돈 버는 스타일·2027 재물운"], ["../today/", "오늘의 재물운", "띠별 오늘의 돈 운세·이번 주 흐름"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+
+const n=v=>{const x=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(x)&&x>0?x:0};
+const w=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const S={};
+const seg=(id,cb)=>{S[id]=$(id).querySelector('[aria-pressed=true]').dataset.v;$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S[id]=b.dataset.v;render()})};
+function persist(key,ids,segs){try{localStorage.setItem(key,JSON.stringify({v:ids.map(i=>$(i).value),s:segs.map(s=>S[s])}))}catch(e){}}
+function restore(key,ids,segs){try{const o=JSON.parse(localStorage.getItem(key)||'null');if(!o)return;ids.forEach((i,k)=>{if(o.v[k]!=null)$(i).value=o.v[k]});segs.forEach((s,k)=>{if(o.s[k]==null)return;S[s]=o.s[k];$(s).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===o.s[k]))})}catch(e){}}
+seg('dir');
+const IDS=['amt'],SEGS=['dir'];restore('vat',IDS,SEGS);
+
+function render(){
+ const a=n($('amt').value)*1e4;let sup,vat,tot;
+ if(S.dir==='t'){tot=a;sup=Math.round(a/1.1);vat=tot-sup}else{sup=a;vat=Math.round(a*.1);tot=sup+vat}
+ $('oLab').textContent=S.dir==='t'?'부가세':'합계 (부가세 포함)';
+ $('oVal').textContent=w(S.dir==='t'?vat:tot);
+ $('oSub').innerHTML='공급가액 <b>'+w(sup)+'</b> + 부가세 <b>'+w(vat)+'</b> = 합계 <b>'+w(tot)+'</b>';
+ $('oSide').innerHTML='<div class="kv"><span>공급가액</span><b class="num">'+w(sup)+'</b><small>부가세 별도 금액</small></div><div class="kv"><span>부가세 10%</span><b class="num">'+w(vat)+'</b><small>세금계산서 세액</small></div><div class="kv"><span>합계</span><b class="num">'+w(tot)+'</b><small>실제 주고받는 돈</small></div>';
+ $('oTip').innerHTML='개인사업자 2기 부가세 확정신고 마감은 <b>1월 25일</b>입니다. 마감일까지 며칠 남았는지는 <a href="../dday/">날짜·D-day 계산기</a>로 확인하세요.';
+ $('oT').innerHTML=[1.1,11,55,110,330,550,1100].map(x=>{const t=x*1e4,s=Math.round(t/1.1);return '<tr'+(t===tot?' class="on"':'')+'><td>'+w(t)+'</td><td>'+w(s)+'</td><td>'+w(t-s)+'</td></tr>'}).join('');
+ persist('vat',IDS,SEGS);
+}
+IDS.forEach(i=>$(i).addEventListener('input',render));render();
+
+}
+</script>
+<script>try{const r=JSON.parse(localStorage.getItem('mp24_recent')||'[]').filter(x=>x!=='vat');r.unshift('vat');localStorage.setItem('mp24_recent',JSON.stringify(r.slice(0,6)))}catch(e){}</script>
+</body>
+</html>

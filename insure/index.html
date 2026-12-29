@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="4대보험 계산기. 2027년 국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 고용보험 요율로 월급별 근로자 공제액과 사업주 부담액, 총인건비를 계산합니다.">
+<meta property="og:title" content="4대보험 계산기">
+<meta property="og:description" content="4대보험 계산기. 2027년 국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 고용보험 요율로 월급별 근로자 공제액과 사업주 부담액, 총인건비를 계산합니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/insure/">
+<title>4대보험 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">2027년 국민연금 10% 반영</span>
+  <h1>4대보험 계산기</h1>
+  <p class="lead">월급을 넣으면 국민연금·건강보험·장기요양·고용보험 근로자 공제액과 회사 부담액을 2027년 요율로 계산해 드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">근로자 4대보험 (월)</div>
+    <div class="val num" id="oVal">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>급여 정보</h2>
+  <div class="f"><span class="l">적용 연도</span><div class="seg" id="yr"><button type="button" data-v="2027" aria-pressed="true">2027년</button><button type="button" data-v="2026" aria-pressed="false">2026년</button></div></div>
+  <div class="f"><label for="pay">월 보수<small>세전 월급에서 식대 등 비과세 제외</small></label><div class="in"><input id="pay" inputmode="numeric" value="300"><span>만원</span></div></div>
+  <div class="f"><span class="l">회사 규모<small>고용안정·직업능력개발 사업주 요율</small></span><div class="seg" id="sz"><button type="button" data-v="s" aria-pressed="true">150인 미만</button><button type="button" data-v="m" aria-pressed="false">150인 이상(우선지원)</button><button type="button" data-v="l" aria-pressed="false">150~999인</button><button type="button" data-v="xl" aria-pressed="false">1,000인 이상</button></div></div>
+  <div class="f"><label for="ind">산재보험 요율<small>업종별로 달라요(사업주 전액). 고지서 요율을 넣으세요</small></label><div class="in"><input id="ind" inputmode="decimal" value="1.0"><span>%</span></div></div>
+
+ </section>
+</main>
+<section class="sec wrap"><h2>보험별 공제액 (월)</h2><div class="scroll"><table><thead><tr><th>보험</th><th>요율</th><th>근로자</th><th>회사</th></tr></thead><tbody id="oT"></tbody></table></div>
+<p class="note">2027년 국민연금 10%(근로자 5%), 건강보험 7.19%(동결), 장기요양 건강보험료의 13.90%, 고용보험 실업급여 1.8%(근로자 0.9%) 기준입니다. 2026년은 국민연금 9.5%, 장기요양 13.14%입니다. 국민연금 기준소득월액은 하한 41만 원·상한 659만 원(2026년 7월~2027년 6월)을 적용했습니다. 고용보험 실업급여 요율 인상(2.0%)은 확정 전이라 반영하지 않았고, 산재보험 요율은 업종마다 달라 입력값으로 계산합니다. 원 단위 절사로 실제 고지액과 몇십 원 차이가 날 수 있습니다.</p></section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>식대도 4대보험이 붙나요?</summary><p>월 20만 원까지 비과세 식대는 보험료 계산에서 빠집니다. 월 보수에는 비과세를 뺀 금액을 넣으세요.</p></details>
+ <details><summary>국민연금 상한이 뭔가요?</summary><p>기준소득월액이 659만 원을 넘으면 659만 원으로 계산해, 월급이 아무리 많아도 근로자 국민연금은 2027년 기준 월 32만 9,500원을 넘지 않습니다.</p></details>
+ <details><summary>2027년에 얼마나 더 내나요?</summary><p>국민연금이 4.75%에서 5%로, 장기요양이 건강보험료의 13.14%에서 13.90%로 오릅니다. 월 300만 원이면 근로자 부담이 한 달에 약 8,300원 늘어납니다.</p></details>
+ <details><summary>알바·단시간 근로자도 내나요?</summary><p>월 60시간(주 15시간) 이상 일하면 4대보험 대상입니다. 소규모 사업장은 두루누리 지원으로 국민연금·고용보험 일부를 지원받을 수 있습니다.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 2027년 고시 요율 기준 참고용 계산입니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../naesin/", "내신 5등급제 계산기", "석차로 등급·평균 내신"], ["../annual/", "연차 계산기", "입사일 기준 연차·연차수당"], ["../freelance/", "3.3% 계산기", "프리랜서 세전 ↔ 실수령액"], ["../vat/", "부가세 계산기", "공급가액 ↔ 합계"], ["../taxcut/", "소득세 개편 절감액 계산기", "과표 상향·식대 25만 원"], ["../retire/", "퇴직금 계산기", "입사일·퇴사일로 예상 퇴직금"], ["../unemp/", "실업급여 계산기", "하루 금액·받는 날수·총액"], ["../weekly/", "주휴수당 계산기", "주휴수당·주급·월급"], ["../pyeong/", "평수 계산기", "㎡ ↔ 평 변환"], ["../realfee/", "부동산 중개보수(복비) 계산기", "매매·전세·월세 복비 상한"], ["../yearend/", "연말정산 환급 계산기", "13월의 월급 미리 보기"], ["../loan/", "대출 이자 계산기", "매달 내는 돈·총 이자 비교"], ["../saving/", "예금·적금 이자 계산기", "세후 이자·만기 수령액"], ["../cartax/", "자동차세 연납 계산기", "1월 연납하면 얼마 아낄까"], ["../elec/", "전기요금 계산기", "누진 단계 + 가전별 추가 요금"], ["../welfare/", "기초연금·복지 자격 계산기", "2027 기준 중위소득 몇 %?"], ["../sebae/", "세뱃돈 계산기", "2027 설 세뱃돈·부모님 용돈 총액"], ["../saju/", "사주 재물운 계산기", "사주팔자로 보는 돈 버는 스타일·2027 재물운"], ["../today/", "오늘의 재물운", "띠별 오늘의 돈 운세·이번 주 흐름"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+
+const n=v=>{const x=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(x)&&x>0?x:0};
+const w=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const S={};
+const seg=(id,cb)=>{S[id]=$(id).querySelector('[aria-pressed=true]').dataset.v;$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S[id]=b.dataset.v;render()})};
+function persist(key,ids,segs){try{localStorage.setItem(key,JSON.stringify({v:ids.map(i=>$(i).value),s:segs.map(s=>S[s])}))}catch(e){}}
+function restore(key,ids,segs){try{const o=JSON.parse(localStorage.getItem(key)||'null');if(!o)return;ids.forEach((i,k)=>{if(o.v[k]!=null)$(i).value=o.v[k]});segs.forEach((s,k)=>{if(o.s[k]==null)return;S[s]=o.s[k];$(s).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===o.s[k]))})}catch(e){}}
+seg('yr');seg('sz');
+const IDS=['pay', 'ind'],SEGS=['yr', 'sz'];restore('insure',IDS,SEGS);
+
+const R={2027:{np:.10,lt:.1390},2026:{np:.095,lt:.1314}},ES={s:.0025,m:.0045,l:.0065,xl:.0085};
+const f10=x=>Math.floor(x/10+1e-7)*10;
+function render(){
+ const r=R[S.yr],p=n($('pay').value)*1e4,base=Math.min(659e4,Math.max(41e4,p));
+ const np=f10(base*r.np/2),hi=f10(p*.0719/2),lt=f10(hi*r.lt),em=f10(p*.009),emC=f10(p*(.009+ES[S.sz])),ind=f10(p*n($('ind').value)/100);
+ const me=np+hi+lt+em,co=np+hi+lt+emC+ind;
+ $('oLab').textContent=S.yr+'년 근로자 4대보험 (월)';
+ $('oVal').textContent=w(me);
+ $('oSub').innerHTML='월급의 <b>'+(p?(me/p*100).toFixed(2):0)+'%</b> · 회사 부담 <b>'+w(co)+'</b>';
+ const o=R[S.yr==='2027'?2026:2027],np2=f10(base*o.np/2),lt2=f10(hi*o.lt),me2=np2+hi+lt2+em;
+ $('oSide').innerHTML='<div class="kv"><span>1년 근로자 부담</span><b class="num">'+w(me*12)+'</b><small>12개월 합계</small></div><div class="kv"><span>회사 총인건비</span><b class="num">'+w(p+co)+'</b><small>월급 + 회사 부담</small></div><div class="kv"><span>'+(S.yr==='2027'?'2026년보다':'2027년이면')+'</span><b class="num">'+(S.yr==='2027'?'+':'')+w(Math.abs(me-me2))+'</b><small>근로자 월 부담 차이</small></div>';
+ $('oTip').innerHTML='2027년 1월 월급부터 <b>국민연금 5%</b>, <b>장기요양 13.90%</b>가 적용돼요. 세금까지 뺀 실수령액은 <a href="../salary/">연봉 실수령액 계산기</a>에서 확인하세요.';
+ $('oT').innerHTML=[['국민연금',(r.np*100).toFixed(1)+'%',np,np],['건강보험','7.19%',hi,hi],['장기요양','건보료의 '+(r.lt*100).toFixed(2)+'%',lt,lt],['고용보험','근로자 0.9%',em,emC],['산재보험',n($('ind').value)+'%',0,ind],['합계','',me,co]].map(x=>'<tr'+(x[0]==='합계'?' class="on"':'')+'><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+w(x[2])+'</td><td>'+w(x[3])+'</td></tr>').join('');
+ persist('insure',IDS,SEGS);
+}
+IDS.forEach(i=>$(i).addEventListener('input',render));render();
+
+}
+</script>
+<script>try{const r=JSON.parse(localStorage.getItem('mp24_recent')||'[]').filter(x=>x!=='insure');r.unshift('insure');localStorage.setItem('mp24_recent',JSON.stringify(r.slice(0,6)))}catch(e){}</script>
+</body>
+</html>
