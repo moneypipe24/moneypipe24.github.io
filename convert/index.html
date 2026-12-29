@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="9등급 5등급 환산 계산기. 9등급제 대학 입결(선배 성적)을 2028 대입 5등급제 평균으로, 5등급제 평균을 9등급제로 환산하고 상위 누적 %와 최근 공개된 대학별 학생부교과 70% 컷을 비교합니다.">
+<meta property="og:title" content="9등급 ↔ 5등급 환산 계산기">
+<meta property="og:description" content="9등급 5등급 환산 계산기. 9등급제 대학 입결(선배 성적)을 2028 대입 5등급제 평균으로, 5등급제 평균을 9등급제로 환산하고 상위 누적 %와 최근 공개된 대학별 학생부교과 70% 컷을 비교합니다.">
+<link rel="canonical" href="https://moneypipe24.github.io/convert/">
+<title>9등급 ↔ 5등급 환산 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0b1424);--paper:light-dark(#ffffff,#131f35);--ink:light-dark(#13213a,#e8edf6);
+--mute:light-dark(#5b6880,#9eabc2);--line:light-dark(#dde3ee,#283958);--navy:#0f2340;--gold:#f2b632;
+--gold-ink:light-dark(#9a6a00,#f2b632);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a4a,#5fd393);--chip:light-dark(#eef2f8,#1c2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:calc(28px + env(safe-area-inset-top)) 30px}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;margin-top:12px}
+.lead{margin:8px 0 0;color:#c9d3e6;font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px}
+.big{background:#16305a;border-radius:18px;padding:20px 24px}
+.big .lab{font-size:14px;color:#c9d3e6}
+.big .val{font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--gold);line-height:1.05;margin:4px 0}
+.big .sub{font-size:15px;color:#e1e7f2}
+.big .sub b{color:#fff}
+.side{background:#16305a;border-radius:18px;padding:18px 22px;display:grid;gap:12px;align-content:start}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;color:#e1e7f2;font-size:15px}
+.kv b{font-size:20px;color:#fff;font-weight:900}
+.kv small{grid-column:1/-1;font-size:13px;color:#9fb0cc}
+.cov{height:14px;border-radius:8px;background:#22406f;overflow:hidden;grid-column:1/-1;margin-top:4px}
+.cov i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.tip{margin-top:18px;background:#fff;color:var(--navy);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.55;border-left:6px solid var(--gold)}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{font-weight:900}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+main{padding-block:26px 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.f:first-of-type{border-top:0}
+.f>label,.f>.l{font-weight:700}
+.f small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.in{display:flex;align-items:center;gap:8px}
+.in input,.in select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px}
+.in input{text-align:right}
+.in select option{background:var(--paper);color:var(--ink)}
+.in span{white-space:nowrap;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+[hidden]{display:none!important}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+.sec{padding-block:10px 24px}
+.sec h2{font-size:22px;font-weight:900;margin:6px 0 10px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.on td{background:var(--chip);font-weight:900}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;min-height:32px}
+.faq p{font-size:15px;color:var(--ink);line-height:1.7;margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.65}
+.foot{font-size:14px;color:var(--mute);padding-block:0 30px}
+.foot a{color:var(--gold-ink);font-weight:700}
+</style>
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.it .st{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.st.now{background:light-dark(#e3f5ea,#123a26);color:var(--ok)}
+.st.soon{background:light-dark(#fff3d6,#3a2e0c);color:var(--gold-ink)}
+.st.past{background:var(--chip);color:var(--mute)}
+.it b{font-size:16px}
+.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.it .r{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:light-dark(#0f2340,#f2b632);color:light-dark(#fff,#0f2340);border-color:light-dark(#0f2340,#f2b632)}
+.mb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mb h3{margin:0 0 4px;font-size:17px}
+.mb p{margin:0;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type=date]{text-align:left}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="tag">선배 입결을 5등급제로 · 2028 대입</span>
+  <h1>9등급 ↔ 5등급 환산 계산기</h1>
+  <p class="lead">9등급제 입결(선배 성적)을 5등급제로, 내 5등급제 평균을 9등급제로 환산하고 최근 공개된 대학별 교과전형 70% 컷과 비교해 드립니다.</p>
+  <div class="res">
+   <div class="big">
+    <div class="lab" id="oLab">환산 결과</div>
+    <div class="val num" id="oVal">-</div>
+    <div class="sub" id="oSub"></div>
+   </div>
+   <div class="side" id="oSide"></div>
+  </div>
+  <div class="tip" id="oTip"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card">
+  <h2>환산하기</h2>
+  <div class="f"><span class="l">입력한 등급은</span><div class="seg" id="dir"><button type="button" data-v="9" aria-pressed="true">9등급제 (입결·선배 성적)</button><button type="button" data-v="5" aria-pressed="false">5등급제 (내 성적)</button></div></div>
+  <div class="f"><label for="g">평균 등급<small></small></label><div class="in"><input id="g" inputmode="decimal" value="2.0" style="width:5em"><span>등급</span></div></div>
+  <h2>최근 입결과 비교</h2>
+  <div class="f"><label for="mine">내 5등급제 평균<small>표에서 내 성적으로 닿는 곳을 표시해요</small></label><div class="in"><input id="mine" inputmode="decimal" value="1.40" style="width:5em"><span>등급</span></div></div>
+
+ </section>
+</main>
+<style>.ipt td,.ipt th{padding-left:6px!important;padding-right:6px!important}.ipt{font-size:14px!important}.ipt td:first-child{word-break:keep-all}</style>
+<section class="sec wrap"><h2>최근 공개 입결 예시 (학생부교과 70% 컷)</h2>
+<div class="scroll"><table class="ipt" style="min-width:0"><thead><tr><th>대학·학과</th><th>9등급<br>70%컷</th><th>5등급 환산<br>· 내 성적</th></tr></thead><tbody id="oR"><tr data-g="1.02"><td><b>고려대 의예과</b><br><small style="color:var(--mute,#5b6880)">학교추천(교과)</small></td><td class="num">1.02</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.06"><td><b>연세대 치의예과</b><br><small style="color:var(--mute,#5b6880)">추천형(교과)</small></td><td class="num">1.06</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.22"><td><b>고려대 전기전자공학부</b><br><small style="color:var(--mute,#5b6880)">학교추천(교과)</small></td><td class="num">1.22</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.26"><td><b>연세대 경제학부</b><br><small style="color:var(--mute,#5b6880)">추천형(교과)</small></td><td class="num">1.26</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.28"><td><b>연세대 경영학과</b><br><small style="color:var(--mute,#5b6880)">추천형(교과)</small></td><td class="num">1.28</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.28"><td><b>고려대 미디어학부</b><br><small style="color:var(--mute,#5b6880)">학교추천(교과)</small></td><td class="num">1.28</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.29"><td><b>경북대 수의예과</b><br><small style="color:var(--mute,#5b6880)">교과우수자</small></td><td class="num">1.29</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.3"><td><b>연세대 기계공학부</b><br><small style="color:var(--mute,#5b6880)">추천형(교과)</small></td><td class="num">1.30</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.59"><td><b>서울시립대 전자전기컴퓨터공학부</b><br><small style="color:var(--mute,#5b6880)">지역균형(교과)</small></td><td class="num">1.59</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="1.7"><td><b>서울시립대 컴퓨터과학부</b><br><small style="color:var(--mute,#5b6880)">지역균형(교과)</small></td><td class="num">1.70</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="2.67"><td><b>공주대 수학교육과</b><br><small style="color:var(--mute,#5b6880)">교과 일반</small></td><td class="num">2.67</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="3.01"><td><b>공주대 영어교육과</b><br><small style="color:var(--mute,#5b6880)">교과 일반</small></td><td class="num">3.01</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="3.32"><td><b>목포대 간호학과</b><br><small style="color:var(--mute,#5b6880)">교과 지역인재</small></td><td class="num">3.32</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr><tr data-g="3.48"><td><b>목포대 간호학과</b><br><small style="color:var(--mute,#5b6880)">교과 일반</small></td><td class="num">3.48</td><td class="num"><span class="c5"></span><br><small class="ok"></small></td></tr></tbody></table></div>
+<p class="note">입결은 대학어디가(adiga.kr) 공개 자료를 정리한 GradeUP의 학생부교과 70% 컷(대학별 환산등급)입니다. 최근 공개된 대입 결과 기준이며, 현 고3이 치른 2027학년도 입결은 정시가 끝난 뒤 공개되는 대로 바꿔 넣을 예정입니다. 대학마다 반영 교과·학년 비중·환산 방식이 달라, 같은 숫자라도 일반 평균 내신과 그대로 비교할 수는 없습니다.</p></section>
+<section class="sec wrap"><h2>9등급 ↔ 5등급 빠른 환산표</h2><div class="scroll"><table><thead><tr><th>9등급제 평균</th><th>5등급제 환산</th><th>상위 누적</th></tr></thead><tbody id="oT"></tbody></table></div>
+<p class="note">환산 방법: 과목 사이 성적 상관을 실제 학교 성적 분포에 맞춘 가상 학생 40만 명의 5학기(약 30과목) 성적을 9등급제와 5등급제로 각각 매긴 뒤, 같은 석차 위치(상위 %)에 있는 학생의 평균 등급끼리 연결했습니다. 경기진학지도협의회 발표(5등급 평균 1.583 → 9등급 2.45), 실측 기반 환산(5등급 1.0 → 9등급 1.2~1.5)과 비슷한 결과가 나오도록 맞췄지만, 학교·학년·대학별 환산 방식에 따라 달라지는 참고값입니다.</p></section>
+<section class="sec faq wrap">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>왜 정확히 환산할 수 없나요?</summary><p>두 제도는 등급을 나누는 비율이 달라서 일대일로 대응하지 않습니다. 예를 들어 9등급제 2등급(상위 4~11%)은 5등급제에서 1등급(10% 이내)일 수도, 2등급일 수도 있습니다. 그래서 학생 전체의 성적 분포로 같은 위치를 찾는 방식이 가장 현실적입니다.</p></details>
+ <details><summary>2027학년도 입결은 언제 나오나요?</summary><p>현 고3의 2027학년도 입시는 수시가 끝나고 정시가 진행 중입니다. 대학별 최종 입결은 정시·추가합격이 끝난 뒤 대학어디가와 각 대학 입학처에 공개됩니다. 공개되면 이 표를 바로 바꿔 드릴게요.</p></details>
+ <details><summary>대학들은 5등급제를 어떻게 반영하나요?</summary><p>2028학년도 전형계획을 보면 대학마다 9등급제 졸업생 성적을 Z점수로 바꾸거나, 두 제도에 각각 환산점수를 주거나, 5등급과 성취도(A~E)를 함께 쓰는 방식 등으로 나뉩니다. 지원할 대학의 모집요강을 꼭 확인하세요.</p></details>
+ <details><summary>학종도 이렇게 보면 되나요?</summary><p>학생부종합전형은 정성평가라 등급 숫자만으로 합격을 가늠하기 어렵습니다. 교과전형 위주로 참고하세요.</p></details>
+</section>
+
+<section class="wrap" style="padding-block:0 28px"><h2 style="font-size:22px;font-weight:900;margin:0 0 10px">다른 계산기도 써보세요</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px" id="oL"></div></section>
+
+<footer class="foot wrap">
+ <a href="../">← 계산기 전체 보기</a> · 만든 곳: 네이버 블로그 <a href="https://blog.naver.com/sub_income24">24시머니파이프</a> · 2026년 12월 기준 · 시뮬레이션 기반 참고용 환산입니다. 입력값은 내 기기에만 저장되고 어디에도 전송되지 않습니다.
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const LINKS=[["../naesin/", "내신 5등급제 계산기", "석차로 등급·평균 내신"], ["../annual/", "연차 계산기", "입사일 기준 연차·연차수당"], ["../insure/", "4대보험 계산기", "2027 요율 근로자·회사 부담"], ["../freelance/", "3.3% 계산기", "프리랜서 세전 ↔ 실수령액"], ["../vat/", "부가세 계산기", "공급가액 ↔ 합계"], ["../taxcut/", "소득세 개편 절감액 계산기", "과표 상향·식대 25만 원"], ["../retire/", "퇴직금 계산기", "입사일·퇴사일로 예상 퇴직금"], ["../unemp/", "실업급여 계산기", "하루 금액·받는 날수·총액"], ["../weekly/", "주휴수당 계산기", "주휴수당·주급·월급"], ["../pyeong/", "평수 계산기", "㎡ ↔ 평 변환"], ["../realfee/", "부동산 중개보수(복비) 계산기", "매매·전세·월세 복비 상한"], ["../yearend/", "연말정산 환급 계산기", "13월의 월급 미리 보기"], ["../loan/", "대출 이자 계산기", "매달 내는 돈·총 이자 비교"], ["../saving/", "예금·적금 이자 계산기", "세후 이자·만기 수령액"], ["../cartax/", "자동차세 연납 계산기", "1월 연납하면 얼마 아낄까"], ["../elec/", "전기요금 계산기", "누진 단계 + 가전별 추가 요금"], ["../welfare/", "기초연금·복지 자격 계산기", "2027 기준 중위소득 몇 %?"], ["../sebae/", "세뱃돈 계산기", "2027 설 세뱃돈·부모님 용돈 총액"], ["../saju/", "사주 재물운 계산기", "사주팔자로 보는 돈 버는 스타일·2027 재물운"], ["../today/", "오늘의 재물운", "띠별 오늘의 돈 운세·이번 주 흐름"], ["../era/", "세대별 물가 비교 계산기", "같은 나이, 다른 시대 짜장면·버스비·최저임금"], ["../age/", "만 나이 계산기", "만 나이 + 받을 수 있는 혜택·연금 나이"], ["../pet/", "반려동물 나이 계산기", "강아지·고양이 사람 나이 + 평생 양육비"], ["../dday/", "돈 마감 D-day 계산기", "D-day·100일 + 세금 마감 일정"], ["../mbti/", "MBTI 돈 성향 테스트", "재미로 보는 MBTI별 소비 습관"], ["../gift/", "축의금·조의금 계산기", "관계·식대·동행 인원별 적정 금액"], ["../payroll/", "사장님 알바 급여 계산기", "직원별 주휴수당·월 급여·4대보험"], ["../salary/", "2027 연봉 실수령액 계산기", "내년 월급과 올해 대비 변화"], ["../wage/", "진짜 시급 계산기", "알바 공고 시급·직장인 진짜 시급"], ["../quit/", "퇴사 정산 계산기", "퇴직금+연차수당+실업급여 합산"], ["../card/", "신용카드 소득공제 계산기", "12월, 신용카드 vs 체크카드"], ["../irp/", "연금저축·IRP 세액공제 계산기", "12월 31일까지 얼마 더 넣을까"]];
+$('oL').innerHTML=LINKS.map(l=>'<a href="'+l[0]+'" style="display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px"><b style="display:block;font-size:16px">'+l[1]+'</b><span style="font-size:14px;color:var(--mute)">'+l[2]+'</span></a>').join('');
+
+const n=v=>{const x=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(x)&&x>0?x:0};
+const w=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const S={};
+const seg=(id,cb)=>{S[id]=$(id).querySelector('[aria-pressed=true]').dataset.v;$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S[id]=b.dataset.v;render()})};
+function persist(key,ids,segs){try{localStorage.setItem(key,JSON.stringify({v:ids.map(i=>$(i).value),s:segs.map(s=>S[s])}))}catch(e){}}
+function restore(key,ids,segs){try{const o=JSON.parse(localStorage.getItem(key)||'null');if(!o)return;ids.forEach((i,k)=>{if(o.v[k]!=null)$(i).value=o.v[k]});segs.forEach((s,k)=>{if(o.s[k]==null)return;S[s]=o.s[k];$(s).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===o.s[k]))})}catch(e){}}
+seg('dir');
+const IDS=['g', 'mine'],SEGS=['dir'];restore('convert',IDS,SEGS);
+const G5=[1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.85, 1.9, 1.95, 2.0, 2.05, 2.1, 2.15, 2.2, 2.25, 2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.75, 2.8, 2.85, 2.9, 2.95, 3.0, 3.05, 3.1, 3.15, 3.2, 3.25, 3.3, 3.35, 3.4, 3.45, 3.5, 3.55, 3.6, 3.65, 3.7, 3.75, 3.8, 3.85, 3.9, 3.95, 4.0, 4.05, 4.1, 4.15, 4.2, 4.25, 4.3, 4.35, 4.4, 4.45, 4.5, 4.55, 4.6, 4.65, 4.7, 4.75, 4.8, 4.85, 4.9, 4.95, 5.0],P5=[0.58, 1.75, 2.52, 3.18, 3.82, 4.45, 5.06, 5.71, 6.38, 7.08, 7.8, 8.58, 9.39, 10.24, 11.14, 12.1, 13.1, 14.18, 15.3, 16.47, 17.7, 18.99, 20.32, 21.71, 23.13, 24.6, 26.1, 27.64, 29.2, 30.78, 32.41, 34.06, 35.75, 37.47, 39.2, 40.95, 42.73, 44.54, 46.34, 48.17, 50.01, 51.83, 53.65, 55.44, 57.24, 59.01, 60.8, 62.58, 64.27, 65.92, 67.56, 69.16, 70.73, 72.3, 73.85, 75.37, 76.85, 78.27, 79.66, 81.0, 82.32, 83.57, 84.74, 85.84, 86.91, 87.93, 88.9, 89.79, 90.64, 91.45, 92.22, 92.93, 93.62, 94.28, 94.92, 95.56, 96.2, 96.85, 97.51, 98.27, 99.43],T9=[1.08, 1.37, 1.54, 1.68, 1.81, 1.91, 2.02, 2.11, 2.21, 2.3, 2.39, 2.48, 2.57, 2.66, 2.74, 2.83, 2.92, 3.01, 3.1, 3.19, 3.28, 3.37, 3.46, 3.55, 3.64, 3.73, 3.82, 3.91, 3.99, 4.07, 4.16, 4.24, 4.33, 4.41, 4.49, 4.58, 4.66, 4.75, 4.83, 4.92, 5.0, 5.08, 5.17, 5.25, 5.34, 5.42, 5.51, 5.59, 5.67, 5.76, 5.84, 5.93, 6.01, 6.09, 6.18, 6.27, 6.36, 6.45, 6.54, 6.63, 6.72, 6.81, 6.9, 6.99, 7.08, 7.17, 7.26, 7.34, 7.43, 7.52, 7.61, 7.7, 7.79, 7.89, 7.98, 8.08, 8.2, 8.32, 8.46, 8.63, 8.92],G9=[1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0],P9=[0.13, 0.65, 1.06, 1.47, 1.88, 2.32, 2.78, 3.26, 3.79, 4.36, 4.97, 5.61, 6.3, 7.06, 7.88, 8.76, 9.68, 10.68, 11.74, 12.86, 14.06, 15.31, 16.6, 17.96, 19.37, 20.9, 22.48, 24.09, 25.79, 27.53, 29.38, 31.28, 33.23, 35.21, 37.26, 39.33, 41.41, 43.55, 45.69, 47.84, 50.01, 52.16, 54.32, 56.4, 58.55, 60.67, 62.75, 64.78, 66.73, 68.68, 70.56, 72.41, 74.18, 75.88, 77.52, 79.09, 80.61, 82.07, 83.43, 84.75, 85.98, 87.17, 88.29, 89.34, 90.33, 91.27, 92.12, 92.92, 93.7, 94.38, 95.04, 95.66, 96.23, 96.75, 97.24, 97.71, 98.14, 98.54, 98.94, 99.33, 99.87],T5=[1.0, 1.0, 1.02, 1.03, 1.06, 1.09, 1.12, 1.16, 1.2, 1.24, 1.29, 1.34, 1.39, 1.45, 1.51, 1.56, 1.62, 1.67, 1.73, 1.79, 1.84, 1.9, 1.96, 2.01, 2.06, 2.12, 2.18, 2.23, 2.29, 2.35, 2.41, 2.47, 2.52, 2.58, 2.64, 2.7, 2.76, 2.82, 2.88, 2.94, 3.0, 3.06, 3.12, 3.18, 3.24, 3.3, 3.36, 3.42, 3.47, 3.53, 3.59, 3.65, 3.71, 3.77, 3.82, 3.88, 3.94, 3.99, 4.04, 4.1, 4.16, 4.21, 4.27, 4.32, 4.38, 4.44, 4.49, 4.55, 4.61, 4.66, 4.71, 4.76, 4.8, 4.84, 4.88, 4.91, 4.94, 4.97, 4.98, 5.0, 5.0];
+function ip(x,X,Y){if(x<=X[0])return Y[0];for(let i=1;i<X.length;i++)if(x<=X[i]){const t=(x-X[i-1])/(X[i]-X[i-1]);return Y[i-1]+t*(Y[i]-Y[i-1])}return Y[Y.length-1]}
+const f2=x=>x.toFixed(2);
+function render(){
+ const g=parseFloat($('g').value)||0,mine=parseFloat($('mine').value)||0;
+ if(S.dir==='9'){const gg=Math.min(9,Math.max(1,g)),r=ip(gg,G9,T5),p=ip(gg,G9,P9);
+  $('oLab').textContent='9등급제 '+f2(gg)+'등급은 5등급제로';$('oVal').textContent='약 '+f2(r)+'등급';$('oSub').innerHTML='전체 학생 중 상위 <b>'+p.toFixed(1)+'%</b> 위치';
+  $('oTip').innerHTML='선배 입결이 9등급 '+f2(gg)+'라면, 2028 대입에서는 5등급제 평균 <b>'+f2(r)+'</b> 안팎을 목표로 잡아 보세요. 같은 등급 안에서도 성취도(A~E)·세특이 함께 평가될 수 있어요.'}
+ else{const gg=Math.min(5,Math.max(1,g)),r=ip(gg,G5,T9),p=ip(gg,G5,P5);
+  $('oLab').textContent='5등급제 '+f2(gg)+'등급은 9등급제로';$('oVal').textContent='약 '+f2(r)+'등급';$('oSub').innerHTML='전체 학생 중 상위 <b>'+p.toFixed(1)+'%</b> 위치';
+  $('oTip').innerHTML='9등급제 입결 '+f2(r)+' 안팎인 학과와 비교해 보세요. 과목별 등급은 <a href="../naesin/">내신 5등급제 계산기</a>에서 석차로 바로 확인할 수 있어요.'}
+ const m9=ip(Math.min(5,Math.max(1,mine)),G5,T9);
+ $('oSide').innerHTML='<div class="kv"><span>내 5등급 '+f2(mine)+'</span><b class="num">9등급 '+f2(m9)+'</b><small>환산 참고값</small></div><div class="kv"><span>상위 누적</span><b class="num">'+ip(Math.min(5,Math.max(1,mine)),G5,P5).toFixed(1)+'%</b><small>같은 학년 전체 기준</small></div><div class="kv"><span>닿는 입결 예시</span><b class="num" id="cnt"></b><small>아래 표 기준</small></div>';
+ let c=0;document.querySelectorAll('#oR tr').forEach(tr=>{const g9=+tr.dataset.g,c5=ip(g9,G9,T5);tr.querySelector('.c5').textContent=f2(c5);const d=mine-c5;const ok=d<=0?'적정':d<=.15?'소신':'도전';if(d<=0)c++;tr.querySelector('.ok').textContent=ok;tr.className=d<=0?'on':''});
+ $('cnt').textContent=c+'곳';
+ $('oT').innerHTML=[1.2,1.5,1.8,2.0,2.3,2.5,2.8,3.0,3.5,4.0,4.5,5.0].map(x=>'<tr'+(S.dir==='9'&&Math.abs(x-g)<.15?' class="on"':'')+'><td>'+x.toFixed(1)+'</td><td>'+f2(ip(x,G9,T5))+'</td><td>'+ip(x,G9,P9).toFixed(1)+'%</td></tr>').join('');
+ persist('convert',IDS,SEGS);
+}
+IDS.forEach(i=>$(i).addEventListener('input',render));render();
+
+}
+</script>
+<script>try{const r=JSON.parse(localStorage.getItem('mp24_recent')||'[]').filter(x=>x!=='convert');r.unshift('convert');localStorage.setItem('mp24_recent',JSON.stringify(r.slice(0,6)))}catch(e){}</script>
+</body>
+</html>
